@@ -390,7 +390,41 @@ describe('Day 3 Authentication & Security Integration Suite', () => {
     }
   });
 
-  it('[16] returns HTTP 200 and connected database on GET /api/health', async () => {
+  it('[16] supports rememberMe persistent cookie (7d) and session cookie (no Max-Age)', async () => {
+    const persistentRes = await fetch(`${baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: TEST_EMAIL, password: TEST_PASSWORD, rememberMe: true }),
+    });
+    assert.equal(persistentRes.status, 200);
+    const persistentSetCookie = persistentRes.headers.get('set-cookie') ?? '';
+    assert.match(persistentSetCookie, /Max-Age=604800/);
+    assert.match(persistentSetCookie, /Expires=/);
+    const persistentToken = persistentSetCookie.split(';')[0].split('=')[1];
+    const persistentDecoded = jwt.decode(persistentToken) as { iat: number; exp: number };
+    assert.equal(persistentDecoded.exp - persistentDecoded.iat, 7 * 86400);
+
+    const sessionRes = await fetch(`${baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: TEST_EMAIL, password: TEST_PASSWORD, rememberMe: false }),
+    });
+    assert.equal(sessionRes.status, 200);
+    const sessionSetCookie = sessionRes.headers.get('set-cookie') ?? '';
+    assert.equal(/Max-Age=/i.test(sessionSetCookie), false);
+    assert.equal(/Expires=/i.test(sessionSetCookie), false);
+    const sessionCookiePair = sessionSetCookie.split(';')[0];
+    const sessionToken = sessionCookiePair.split('=')[1];
+    const sessionDecoded = jwt.decode(sessionToken) as { iat: number; exp: number };
+    assert.equal(sessionDecoded.exp - sessionDecoded.iat, 86400);
+
+    const meRes = await fetch(`${baseUrl}/api/auth/me`, {
+      headers: { Cookie: sessionCookiePair },
+    });
+    assert.equal(meRes.status, 200);
+  });
+
+  it('[17] returns HTTP 200 and connected database on GET /api/health', async () => {
     const res = await fetch(`${baseUrl}/api/health`);
     const body = (await res.json()) as {
       success: boolean;

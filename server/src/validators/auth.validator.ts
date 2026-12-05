@@ -32,6 +32,7 @@ export const loginSchema = z.object({
     .email('Please provide a valid email address')
     .transform((value) => value.toLowerCase()),
   password: z.string({ error: 'Password is required' }).min(1, 'Password is required'),
+  rememberMe: z.boolean().optional().default(true),
 });
 
 export type ValidatedRegisterInput = z.infer<typeof registerSchema>;

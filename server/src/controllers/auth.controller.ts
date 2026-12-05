@@ -42,8 +42,11 @@ export async function register(req: Request, res: Response): Promise<void> {
 export async function login(req: Request, res: Response): Promise<void> {
   const input = loginSchema.parse(req.body);
   const user = await loginUser(input);
-  const token = signAuthToken({ sub: user.id, email: user.email, username: user.username });
-  setAuthCookie(res, token);
+  const token = signAuthToken(
+    { sub: user.id, email: user.email, username: user.username },
+    input.rememberMe ? undefined : '1d',
+  );
+  setAuthCookie(res, token, input.rememberMe);
 
   res.status(200).json(createApiResponse({ user }, 'Logged in successfully'));
 }

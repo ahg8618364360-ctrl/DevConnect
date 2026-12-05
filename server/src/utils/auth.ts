@@ -22,10 +22,13 @@ export async function verifyPassword(plainPassword: string, hash: string): Promi
   return bcrypt.compare(plainPassword, hash);
 }
 
-export function signAuthToken(payload: JwtAuthPayload): string {
+export function signAuthToken(
+  payload: JwtAuthPayload,
+  expiresIn: jwt.SignOptions['expiresIn'] = env.JWT_EXPIRES_IN as jwt.SignOptions['expiresIn'],
+): string {
   return jwt.sign(payload, requireJwtSecret(), {
     algorithm: 'HS256',
-    expiresIn: env.JWT_EXPIRES_IN as jwt.SignOptions['expiresIn'],
+    expiresIn,
     issuer: env.JWT_ISSUER,
     audience: env.JWT_AUDIENCE,
   });
@@ -73,10 +76,10 @@ function baseCookieOptions(): CookieOptions {
   };
 }
 
-export function setAuthCookie(res: Response, token: string): void {
+export function setAuthCookie(res: Response, token: string, rememberMe = true): void {
   res.cookie(env.AUTH_COOKIE_NAME, token, {
     ...baseCookieOptions(),
-    maxAge: SEVEN_DAYS_MS,
+    ...(rememberMe ? { maxAge: SEVEN_DAYS_MS } : {}),
   });
 }
 
