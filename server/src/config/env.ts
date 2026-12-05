@@ -82,6 +82,10 @@ export const env = {
   GITHUB_CLIENT_SECRET: process.env.GITHUB_CLIENT_SECRET?.trim() || undefined,
   GITHUB_CALLBACK_URL:
     process.env.GITHUB_CALLBACK_URL?.trim() || 'http://localhost:5000/api/auth/github/callback',
+  CLOUDINARY_CLOUD_NAME: process.env.CLOUDINARY_CLOUD_NAME?.trim() || undefined,
+  CLOUDINARY_API_KEY: process.env.CLOUDINARY_API_KEY?.trim() || undefined,
+  CLOUDINARY_API_SECRET: process.env.CLOUDINARY_API_SECRET?.trim() || undefined,
+  CLOUDINARY_FOLDER: process.env.CLOUDINARY_FOLDER?.trim() || 'devconnect/avatars',
 } as const;
 
 export function requireJwtSecret(): string {
@@ -96,4 +100,8 @@ export function requireJwtSecret(): string {
 
 export function isGithubOAuthConfigured(): boolean {
   return Boolean(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET && env.GITHUB_CALLBACK_URL);
+}
+
+export function isCloudinaryConfigured(): boolean {
+  return Boolean(env.CLOUDINARY_CLOUD_NAME && env.CLOUDINARY_API_KEY && env.CLOUDINARY_API_SECRET);
 }

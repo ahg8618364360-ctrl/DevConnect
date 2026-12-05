@@ -62,3 +62,77 @@ export interface LoginRequest {
   email: string;
   password: string;
 }
+
+export interface SkillDto {
+  id: string;
+  userId: string;
+  name: string;
+  endorsementCount: number;
+}
+
+export interface ProjectAuthorDto {
+  id: string;
+  name: string;
+  username: string;
+  avatar: string | null;
+}
+
+export interface ProjectDto {
+  id: string;
+  userId: string;
+  title: string;
+  description: string;
+  techStack: string[];
+  githubUrl: string | null;
+  liveUrl: string | null;
+  createdAt: string;
+  updatedAt: string;
+  author?: ProjectAuthorDto;
+}
+
+export interface PublicProfile {
+  id: string;
+  name: string;
+  username: string;
+  avatar: string | null;
+  bio: string | null;
+  location: string | null;
+  githubUrl: string | null;
+  linkedinUrl: string | null;
+  portfolioUrl: string | null;
+  createdAt: string;
+  skills: SkillDto[];
+  projects: ProjectDto[];
+}
+
+export interface MyProfile extends AuthUser {
+  skills: SkillDto[];
+  projects: ProjectDto[];
+}
+
+export interface UpdateProfileRequest {
+  name?: string;
+  bio?: string | null;
+  location?: string | null;
+  githubUrl?: string | null;
+  linkedinUrl?: string | null;
+  portfolioUrl?: string | null;
+}
+
+export interface CreateSkillRequest {
+  name: string;
+}
+
+export interface UpdateSkillRequest {
+  name: string;
+}
+
+export interface CreateProjectRequest {
+  title: string;
+  description: string;
+  techStack: string[];
+  githubUrl?: string | null;
+  liveUrl?: string | null;
+}
+
+export type UpdateProjectRequest = Partial<CreateProjectRequest>;

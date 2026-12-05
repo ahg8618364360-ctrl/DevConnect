@@ -1,12 +1,22 @@
 import { Router } from 'express';
+import type { AvatarUploadFn } from '../lib/cloudinary.js';
 import { createAuthRouter, type AuthRouterRateLimitOverrides } from './auth.routes.js';
 import { healthRouter } from './health.routes.js';
+import { createProfileRouter } from './profile.routes.js';
+import { createProjectRouter } from './project.routes.js';
 
-export function createApiRouter(authRateLimitOverrides?: AuthRouterRateLimitOverrides) {
+export interface ApiRouterOptions {
+  authRateLimits?: AuthRouterRateLimitOverrides;
+  avatarUploadFn?: AvatarUploadFn;
+}
+
+export function createApiRouter(options?: ApiRouterOptions) {
   const router = Router();
 
   router.use('/health', healthRouter);
-  router.use('/auth', createAuthRouter(authRateLimitOverrides));
+  router.use('/auth', createAuthRouter(options?.authRateLimits));
+  router.use('/profiles', createProfileRouter(options?.avatarUploadFn));
+  router.use('/projects', createProjectRouter());
 
   return router;
 }

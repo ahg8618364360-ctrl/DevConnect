@@ -8,4 +8,13 @@ export const API_ROUTES = {
     GITHUB: '/api/auth/github',
     GITHUB_CALLBACK: '/api/auth/github/callback',
   },
+  PROFILES: {
+    ME: '/api/profiles/me',
+    AVATAR: '/api/profiles/me/avatar',
+    SKILLS: '/api/profiles/me/skills',
+  },
+  PROJECTS: {
+    BASE: '/api/projects',
+    ME: '/api/projects/me',
+  },
 } as const;

@@ -2,6 +2,7 @@ import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
 import { env } from './config/env.js';
+import type { AvatarUploadFn } from './lib/cloudinary.js';
 import { verifyOrigin } from './middleware/csrf.middleware.js';
 import { errorHandler, notFoundHandler } from './middleware/error.middleware.js';
 import type { AuthRouterRateLimitOverrides } from './routes/auth.routes.js';
@@ -10,6 +11,7 @@ import { AppError } from './utils/errors.js';
 
 export interface CreateAppOptions {
   authRateLimits?: AuthRouterRateLimitOverrides;
+  avatarUploadFn?: AvatarUploadFn;
 }
 
 export function createApp(options?: CreateAppOptions) {
@@ -35,7 +37,14 @@ export function createApp(options?: CreateAppOptions) {
   app.use(express.json());
   app.use(cookieParser());
 
-  app.use('/api', verifyOrigin, createApiRouter(options?.authRateLimits));
+  app.use(
+    '/api',
+    verifyOrigin,
+    createApiRouter({
+      authRateLimits: options?.authRateLimits,
+      avatarUploadFn: options?.avatarUploadFn,
+    }),
+  );
 
   app.use(notFoundHandler);
   app.use(errorHandler);

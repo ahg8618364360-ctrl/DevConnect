@@ -3,6 +3,7 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import { Pool } from 'pg';
 import { env } from '../config/env.js';
 import { PrismaClient } from '../generated/prisma/client.js';
+import { AppError } from '../utils/errors.js';
 
 let pool: Pool | null = null;
 let prismaClient: PrismaClient | null = null;
@@ -22,6 +23,17 @@ export function getPrismaClient(): PrismaClient | null {
   }
 
   return prismaClient;
+}
+
+/**
+ * Returns the configured PrismaClient or throws a 503 AppError.
+ */
+export function requireDatabase(): PrismaClient {
+  const client = getPrismaClient();
+  if (!client) {
+    throw new AppError(503, 'DATABASE_UNAVAILABLE', 'Database connection is not configured');
+  }
+  return client;
 }
 
 /**
