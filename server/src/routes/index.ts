@@ -1,6 +1,12 @@
 import { Router } from 'express';
+import { createAuthRouter, type AuthRouterRateLimitOverrides } from './auth.routes.js';
 import { healthRouter } from './health.routes.js';
 
-export const apiRouter = Router();
+export function createApiRouter(authRateLimitOverrides?: AuthRouterRateLimitOverrides) {
+  const router = Router();
 
-apiRouter.use('/health', healthRouter);
+  router.use('/health', healthRouter);
+  router.use('/auth', createAuthRouter(authRateLimitOverrides));
+
+  return router;
+}
