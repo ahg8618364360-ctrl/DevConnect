@@ -90,7 +90,10 @@ export function mapProject(row: {
   };
 }
 
-function mapMyProfile(row: Prisma.UserGetPayload<{ select: typeof MY_PROFILE_SELECT }>): MyProfile {
+function mapMyProfile(
+  row: Prisma.UserGetPayload<{ select: typeof MY_PROFILE_SELECT }>,
+  connectionCount: number,
+): MyProfile {
   return {
     id: row.id,
     name: row.name,
@@ -104,9 +107,20 @@ function mapMyProfile(row: Prisma.UserGetPayload<{ select: typeof MY_PROFILE_SEL
     portfolioUrl: row.portfolioUrl,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
+    connectionCount,
     skills: row.skills.map(mapSkill),
     projects: row.projects.map(mapProject),
   };
+}
+
+async function countAcceptedConnections(userId: string): Promise<number> {
+  const prisma = requireDatabase();
+  return prisma.connection.count({
+    where: {
+      status: 'ACCEPTED',
+      OR: [{ requesterId: userId }, { receiverId: userId }],
+    },
+  });
 }
 
 function isUniqueViolation(error: unknown): boolean {
@@ -115,16 +129,19 @@ function isUniqueViolation(error: unknown): boolean {
 
 export async function getMyProfile(userId: string): Promise<MyProfile> {
   const prisma = requireDatabase();
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: MY_PROFILE_SELECT,
-  });
+  const [user, connectionCount] = await Promise.all([
+    prisma.user.findUnique({
+      where: { id: userId },
+      select: MY_PROFILE_SELECT,
+    }),
+    countAcceptedConnections(userId),
+  ]);
 
   if (!user) {
     throw new AppError(404, 'PROFILE_NOT_FOUND', 'User profile not found');
   }
 
-  return mapMyProfile(user);
+  return mapMyProfile(user, connectionCount);
 }
 
 export async function getPublicProfileByUsername(username: string): Promise<PublicProfile> {
@@ -138,6 +155,8 @@ export async function getPublicProfileByUsername(username: string): Promise<Publ
     throw new AppError(404, 'PROFILE_NOT_FOUND', `Developer "${username}" not found`);
   }
 
+  const connectionCount = await countAcceptedConnections(user.id);
+
   return {
     id: user.id,
     name: user.name,
@@ -149,6 +168,7 @@ export async function getPublicProfileByUsername(username: string): Promise<Publ
     linkedinUrl: user.linkedinUrl,
     portfolioUrl: user.portfolioUrl,
     createdAt: user.createdAt.toISOString(),
+    connectionCount,
     skills: user.skills.map(mapSkill),
     projects: user.projects.map(mapProject),
   };
@@ -159,31 +179,37 @@ export async function updateMyProfile(
   input: ValidatedUpdateProfileInput,
 ): Promise<MyProfile> {
   const prisma = requireDatabase();
-  const updated = await prisma.user.update({
-    where: { id: userId },
-    data: {
-      ...(input.name !== undefined ? { name: input.name } : {}),
-      ...(input.bio !== undefined ? { bio: input.bio } : {}),
-      ...(input.location !== undefined ? { location: input.location } : {}),
-      ...(input.githubUrl !== undefined ? { githubUrl: input.githubUrl } : {}),
-      ...(input.linkedinUrl !== undefined ? { linkedinUrl: input.linkedinUrl } : {}),
-      ...(input.portfolioUrl !== undefined ? { portfolioUrl: input.portfolioUrl } : {}),
-    },
-    select: MY_PROFILE_SELECT,
-  });
+  const [updated, connectionCount] = await Promise.all([
+    prisma.user.update({
+      where: { id: userId },
+      data: {
+        ...(input.name !== undefined ? { name: input.name } : {}),
+        ...(input.bio !== undefined ? { bio: input.bio } : {}),
+        ...(input.location !== undefined ? { location: input.location } : {}),
+        ...(input.githubUrl !== undefined ? { githubUrl: input.githubUrl } : {}),
+        ...(input.linkedinUrl !== undefined ? { linkedinUrl: input.linkedinUrl } : {}),
+        ...(input.portfolioUrl !== undefined ? { portfolioUrl: input.portfolioUrl } : {}),
+      },
+      select: MY_PROFILE_SELECT,
+    }),
+    countAcceptedConnections(userId),
+  ]);
 
-  return mapMyProfile(updated);
+  return mapMyProfile(updated, connectionCount);
 }
 
 export async function updateMyAvatar(userId: string, avatarUrl: string): Promise<MyProfile> {
   const prisma = requireDatabase();
-  const updated = await prisma.user.update({
-    where: { id: userId },
-    data: { avatar: avatarUrl },
-    select: MY_PROFILE_SELECT,
-  });
+  const [updated, connectionCount] = await Promise.all([
+    prisma.user.update({
+      where: { id: userId },
+      data: { avatar: avatarUrl },
+      select: MY_PROFILE_SELECT,
+    }),
+    countAcceptedConnections(userId),
+  ]);
 
-  return mapMyProfile(updated);
+  return mapMyProfile(updated, connectionCount);
 }
 
 export async function addSkill(userId: string, name: string): Promise<SkillDto> {

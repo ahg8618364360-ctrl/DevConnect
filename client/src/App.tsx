@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { ProtectedRoute, PublicOnlyRoute } from './components/RouteGuards';
 import { DashboardPage } from './pages/DashboardPage';
 import { LoginPage } from './pages/LoginPage';
+import { ProfilePage } from './pages/ProfilePage';
 import { RegisterPage } from './pages/RegisterPage';
 
 export function App() {
@@ -15,6 +16,15 @@ export function App() {
           </ProtectedRoute>
         }
       />
+      <Route
+        path="/profile"
+        element={
+          <ProtectedRoute>
+            <ProfilePage mode="me" />
+          </ProtectedRoute>
+        }
+      />
+      <Route path="/developers/:username" element={<ProfilePage mode="public" />} />
       <Route
         path="/login"
         element={

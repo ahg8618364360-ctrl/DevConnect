@@ -4,9 +4,18 @@ import {
   type ApiResponse,
   type AuthPayload,
   type AuthUser,
+  type CreateProjectRequest,
+  type CreateSkillRequest,
   type HealthStatus,
   type LoginRequest,
+  type MyProfile,
+  type ProjectDto,
+  type PublicProfile,
   type RegisterRequest,
+  type SkillDto,
+  type UpdateProfileRequest,
+  type UpdateProjectRequest,
+  type UpdateSkillRequest,
 } from '@devconnect/shared';
 
 const rawBaseUrl = import.meta.env.VITE_API_URL?.trim() ?? '';
@@ -30,12 +39,23 @@ export function buildApiUrl(path: string): string {
   return `${API_BASE_URL}${path}`;
 }
 
+export function getApiErrorMessage(error: unknown, fallback: string): string {
+  if (error instanceof ApiClientError) {
+    return error.message;
+  }
+  if (error instanceof Error && error.message.trim()) {
+    return error.message;
+  }
+  return fallback;
+}
+
 export async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
+  const isFormData = typeof FormData !== 'undefined' && init?.body instanceof FormData;
   const response = await fetch(buildApiUrl(path), {
     ...init,
     credentials: 'include',
     headers: {
-      'Content-Type': 'application/json',
+      ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
       ...init?.headers,
     },
   });
@@ -92,4 +112,105 @@ export async function logoutUser(): Promise<void> {
   await apiRequest<Record<string, never>>(API_ROUTES.AUTH.LOGOUT, {
     method: 'POST',
   });
+}
+
+export async function fetchMyProfile(): Promise<MyProfile> {
+  const data = await apiRequest<{ profile: MyProfile }>(API_ROUTES.PROFILES.ME);
+  return data.profile;
+}
+
+export async function fetchPublicProfile(username: string): Promise<PublicProfile> {
+  const data = await apiRequest<{ profile: PublicProfile }>(
+    `/api/profiles/${encodeURIComponent(username.trim())}`,
+  );
+  return data.profile;
+}
+
+export async function updateMyProfile(input: UpdateProfileRequest): Promise<MyProfile> {
+  const data = await apiRequest<{ profile: MyProfile }>(API_ROUTES.PROFILES.ME, {
+    method: 'PATCH',
+    body: JSON.stringify(input),
+  });
+  return data.profile;
+}
+
+export async function uploadMyAvatar(file: File): Promise<MyProfile> {
+  const formData = new FormData();
+  formData.append('avatar', file);
+  const data = await apiRequest<{ profile: MyProfile }>(API_ROUTES.PROFILES.AVATAR, {
+    method: 'POST',
+    body: formData,
+  });
+  return data.profile;
+}
+
+export async function addSkill(input: CreateSkillRequest): Promise<SkillDto> {
+  const data = await apiRequest<{ skill: SkillDto }>(API_ROUTES.PROFILES.SKILLS, {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+  return data.skill;
+}
+
+export async function updateSkill(skillId: string, input: UpdateSkillRequest): Promise<SkillDto> {
+  const data = await apiRequest<{ skill: SkillDto }>(
+    `${API_ROUTES.PROFILES.SKILLS}/${encodeURIComponent(skillId)}`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify(input),
+    },
+  );
+  return data.skill;
+}
+
+export async function deleteSkill(skillId: string): Promise<void> {
+  await apiRequest<Record<string, never>>(
+    `${API_ROUTES.PROFILES.SKILLS}/${encodeURIComponent(skillId)}`,
+    {
+      method: 'DELETE',
+    },
+  );
+}
+
+export async function fetchMyProjects(): Promise<ProjectDto[]> {
+  const data = await apiRequest<{ projects: ProjectDto[] }>(API_ROUTES.PROJECTS.ME);
+  return data.projects;
+}
+
+export async function fetchProjectsByUsername(username: string): Promise<ProjectDto[]> {
+  const data = await apiRequest<{ projects: ProjectDto[] }>(
+    `${API_ROUTES.PROJECTS.BASE}/user/${encodeURIComponent(username.trim())}`,
+  );
+  return data.projects;
+}
+
+export async function createProject(input: CreateProjectRequest): Promise<ProjectDto> {
+  const data = await apiRequest<{ project: ProjectDto }>(API_ROUTES.PROJECTS.BASE, {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+  return data.project;
+}
+
+export async function updateProject(
+  projectId: string,
+  input: UpdateProjectRequest,
+): Promise<ProjectDto> {
+  const data = await apiRequest<{ project: ProjectDto }>(
+    `${API_ROUTES.PROJECTS.BASE}/${encodeURIComponent(projectId)}`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify(input),
+    },
+  );
+  return data.project;
+}
+
+export async function deleteProject(projectId: string): Promise<void> {
+  await apiRequest<Record<string, never>>(
+    `${API_ROUTES.PROJECTS.BASE}/${encodeURIComponent(projectId)}`,
+    {
+      method: 'DELETE',
+    },
+  );
 }

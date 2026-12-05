@@ -1,161 +1,210 @@
-import { formatUptime } from '@devconnect/shared';
-import { Code2, Loader2, LogOut, RefreshCw, ShieldCheck } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
-import { useCurrentUser, useLogoutMutation } from '../hooks/useAuth';
+import {
+  ArrowRight,
+  CheckCircle2,
+  Database,
+  RefreshCw,
+  ShieldCheck,
+  UserCheck,
+  Users,
+} from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { AppShell } from '../components/AppShell';
+import { useCurrentUser } from '../hooks/useAuth';
 import { useHealthCheck } from '../hooks/useHealthCheck';
+import { useMyProfile } from '../hooks/useProfile';
 import { useAppStore } from '../store/useAppStore';
 
 export function DashboardPage() {
-  const navigate = useNavigate();
   const { data: user } = useCurrentUser();
-  const logoutMutation = useLogoutMutation();
-  const { manualRefreshCount, autoRefresh, incrementRefreshCount, toggleAutoRefresh } =
-    useAppStore();
-  const { data: health, isLoading, isFetching, refetch } = useHealthCheck(autoRefresh);
+  const { data: profile } = useMyProfile(Boolean(user));
+  const { autoRefresh, toggleAutoRefresh, incrementRefreshCount } = useAppStore();
+  const healthQuery = useHealthCheck(autoRefresh);
 
-  const handleLogout = async () => {
-    await logoutMutation.mutateAsync();
-    navigate('/login', { replace: true });
-  };
-
-  const handleManualHealthCheck = () => {
+  const handleRefreshHealth = () => {
     incrementRefreshCount();
-    void refetch();
+    void healthQuery.refetch();
   };
+
+  const featuredDevelopers = [
+    { name: 'Adarsh Gowda', username: 'adarsh_dev', summary: 'Full-Stack TypeScript Engineer' },
+    { name: 'Priya Sharma', username: 'priya_builds', summary: 'Frontend Architect & UI Systems' },
+    { name: 'Marcus Chen', username: 'marcus_cloud', summary: 'Backend & PostgreSQL Specialist' },
+  ];
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="bg-[#0A192F] text-white shadow-sm">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-[#0A192F]">
-              <Code2 className="h-4 w-4" aria-hidden="true" />
-            </span>
-            <span className="text-base font-bold tracking-tight">DevConnect</span>
+    <AppShell>
+      <div className="space-y-6">
+        {/* Welcome / Profile CTA Banner */}
+        <section className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:flex-row sm:items-center">
+          <div>
+            <p className="font-mono text-xs font-semibold tracking-wider text-[#1E3A8A] uppercase">
+              Developer Workspace
+            </p>
+            <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#0F172A]">
+              Welcome back, {user?.name ?? 'Developer'}
+            </h1>
+            <p className="mt-1 text-sm text-slate-600">
+              Manage your developer profile, technical skills, and portfolio projects.
+            </p>
           </div>
 
-          <div className="flex items-center gap-4">
-            {user ? (
-              <div className="hidden text-right sm:block">
-                <p className="text-sm font-semibold text-white">{user.name}</p>
-                <p className="text-xs text-sky-200">@{user.username}</p>
-              </div>
-            ) : null}
-
-            <button
-              type="button"
-              onClick={handleLogout}
-              disabled={logoutMutation.isPending}
-              className="inline-flex h-9 items-center gap-2 rounded-lg border border-white/25 bg-white/10 px-3.5 text-xs font-semibold text-white transition-colors hover:bg-white/20 disabled:opacity-60"
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              to="/profile"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#1E3A8A] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-800"
             >
-              {logoutMutation.isPending ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-              ) : (
-                <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-              )}
-              <span>{logoutMutation.isPending ? 'Signing out…' : 'Sign out'}</span>
-            </button>
+              <UserCheck className="h-4 w-4" aria-hidden="true" />
+              <span>Open My Profile</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
           </div>
-        </div>
-      </header>
-
-      <main className="mx-auto flex max-w-5xl flex-col gap-6 px-6 py-10">
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-[#1E3A8A]">
-                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                Authenticated Session Active
-              </span>
-              <h1 className="mt-3 text-2xl font-bold tracking-tight text-[#0A192F]">
-                Welcome back, {user?.name}
-              </h1>
-              <p className="mt-1 text-sm text-slate-600">
-                Your session is verified via an HTTP-only cookie with the Express backend.
-              </p>
-            </div>
-          </div>
-
-          {user ? (
-            <dl className="mt-6 grid grid-cols-1 gap-4 rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm sm:grid-cols-3">
-              <div>
-                <dt className="text-xs font-medium text-slate-500">Username</dt>
-                <dd className="mt-1 font-mono text-sm font-semibold text-[#0A192F]">
-                  @{user.username}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs font-medium text-slate-500">Email</dt>
-                <dd className="mt-1 truncate text-sm font-medium text-slate-800">{user.email}</dd>
-              </div>
-              <div>
-                <dt className="text-xs font-medium text-slate-500">Member Since</dt>
-                <dd className="mt-1 text-sm font-medium text-slate-800">
-                  {new Intl.DateTimeFormat('en-US', {
-                    month: 'short',
-                    day: 'numeric',
-                    year: 'numeric',
-                  }).format(new Date(user.createdAt))}
-                </dd>
-              </div>
-            </dl>
-          ) : null}
         </section>
 
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <h2 className="text-base font-semibold text-[#0A192F]">Backend Connectivity</h2>
-              <p className="text-xs text-slate-500">
-                GET /api/health &bull; Manual checks: {manualRefreshCount}
-              </p>
+        <div className="grid gap-6 md:grid-cols-2">
+          {/* Session & Profile Snapshot */}
+          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h2 className="text-base font-semibold text-[#0F172A]">
+                  Authenticated Session Active
+                </h2>
+                <p className="mt-1 text-sm text-slate-600">
+                  Signed in via HTTP-only cookie authentication.
+                </p>
+              </div>
+              <ShieldCheck className="h-5 w-5 shrink-0 text-emerald-600" aria-hidden="true" />
             </div>
-            <div className="flex items-center gap-2.5">
-              <button
-                type="button"
-                onClick={toggleAutoRefresh}
-                className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
-              >
-                Auto-refresh: {autoRefresh ? 'On' : 'Off'}
-              </button>
-              <button
-                type="button"
-                onClick={handleManualHealthCheck}
-                disabled={isFetching}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A192F] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#132C4E] disabled:opacity-60"
-              >
-                <RefreshCw className={`h-3.5 w-3.5 ${isFetching ? 'animate-spin' : ''}`} />
-                <span>{isFetching ? 'Checking…' : 'Check API'}</span>
-              </button>
-            </div>
-          </div>
 
-          <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-4">
-            {isLoading ? (
-              <p className="text-sm text-slate-600">Checking backend health…</p>
-            ) : health ? (
-              <dl className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-3">
-                <div>
-                  <dt className="text-xs text-slate-500">API Service</dt>
-                  <dd className="mt-0.5 font-semibold text-emerald-700">
-                    {health.service} ({health.status})
-                  </dd>
+            {user && (
+              <dl className="mt-5 space-y-2.5 rounded-xl border border-slate-200 bg-[#F8FAFC] p-4 text-sm">
+                <div className="flex items-center justify-between gap-4">
+                  <dt className="text-slate-500">Username</dt>
+                  <dd className="font-mono font-medium text-[#0F172A]">@{user.username}</dd>
                 </div>
-                <div>
-                  <dt className="text-xs text-slate-500">PostgreSQL (Prisma)</dt>
-                  <dd className="mt-0.5 font-semibold text-[#0A192F]">{health.database.status}</dd>
+                <div className="flex items-center justify-between gap-4">
+                  <dt className="text-slate-500">Email</dt>
+                  <dd className="truncate font-mono text-xs text-slate-700">{user.email}</dd>
                 </div>
-                <div>
-                  <dt className="text-xs text-slate-500">Server Uptime</dt>
-                  <dd className="mt-0.5 font-mono text-xs text-slate-700">
-                    {formatUptime(health.uptimeSeconds)}
-                  </dd>
-                </div>
+                {profile && (
+                  <>
+                    <div className="flex items-center justify-between gap-4">
+                      <dt className="text-slate-500">Skills listed</dt>
+                      <dd className="font-mono font-semibold text-[#0F172A]">
+                        {profile.skills.length}
+                      </dd>
+                    </div>
+                    <div className="flex items-center justify-between gap-4">
+                      <dt className="text-slate-500">Projects</dt>
+                      <dd className="font-mono font-semibold text-[#0F172A]">
+                        {profile.projects.length}
+                      </dd>
+                    </div>
+                    <div className="flex items-center justify-between gap-4">
+                      <dt className="text-slate-500">Connections</dt>
+                      <dd className="font-mono font-semibold text-[#1E3A8A]">
+                        {profile.connectionCount}
+                      </dd>
+                    </div>
+                  </>
+                )}
               </dl>
-            ) : null}
+            )}
+          </section>
+
+          {/* Backend Connectivity */}
+          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h2 className="text-base font-semibold text-[#0F172A]">Backend Connectivity</h2>
+                <p className="mt-1 text-sm text-slate-600">
+                  Express API &amp; PostgreSQL database health.
+                </p>
+              </div>
+              <Database className="h-5 w-5 shrink-0 text-[#1E3A8A]" aria-hidden="true" />
+            </div>
+
+            <div className="mt-5 rounded-xl border border-slate-200 bg-[#F8FAFC] p-4">
+              {healthQuery.isLoading ? (
+                <p className="text-sm text-slate-600">Checking API and database status…</p>
+              ) : healthQuery.isError ? (
+                <p className="text-sm text-rose-700" role="alert">
+                  Unable to reach backend health endpoint.
+                </p>
+              ) : healthQuery.data ? (
+                <div className="space-y-2 text-sm">
+                  <div className="flex items-center justify-between">
+                    <span className="text-slate-500">API Status</span>
+                    <span className="inline-flex items-center gap-1.5 font-medium text-emerald-700">
+                      <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                      {healthQuery.data.status}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-slate-500">Database</span>
+                    <span className="font-mono text-xs font-medium text-[#0F172A]">
+                      {healthQuery.data.database.status}
+                    </span>
+                  </div>
+                </div>
+              ) : null}
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+              <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-slate-600">
+                <input
+                  type="checkbox"
+                  checked={autoRefresh}
+                  onChange={toggleAutoRefresh}
+                  className="h-3.5 w-3.5 rounded border-slate-300 text-[#1E3A8A]"
+                />
+                <span>Auto-refresh every 15s</span>
+              </label>
+
+              <button
+                type="button"
+                onClick={handleRefreshHealth}
+                disabled={healthQuery.isFetching}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+              >
+                <RefreshCw
+                  className={`h-3.5 w-3.5 ${healthQuery.isFetching ? 'animate-spin' : ''}`}
+                  aria-hidden="true"
+                />
+                <span>Check now</span>
+              </button>
+            </div>
+          </section>
+        </div>
+
+        {/* Public Developer Profiles Showcase Links */}
+        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <h2 className="text-base font-semibold text-[#0F172A]">Featured Developers</h2>
+              <p className="mt-0.5 text-sm text-slate-600">
+                Browse public developer portfolios, skills, and project showcases.
+              </p>
+            </div>
+            <Users className="h-5 w-5 text-[#1E3A8A]" aria-hidden="true" />
+          </div>
+
+          <div className="mt-4 grid gap-4 sm:grid-cols-3">
+            {featuredDevelopers.map((dev) => (
+              <Link
+                key={dev.username}
+                to={`/developers/${dev.username}`}
+                className="group rounded-xl border border-slate-200 bg-[#F8FAFC] p-4 transition-colors hover:border-[#1E3A8A]/50 hover:bg-white"
+              >
+                <p className="font-semibold text-[#0F172A] group-hover:text-[#1E3A8A]">
+                  {dev.name}
+                </p>
+                <p className="mt-0.5 font-mono text-xs text-slate-500">@{dev.username}</p>
+                <p className="mt-2 text-xs text-slate-600">{dev.summary}</p>
+              </Link>
+            ))}
           </div>
         </section>
-      </main>
-    </div>
+      </div>
+    </AppShell>
   );
 }

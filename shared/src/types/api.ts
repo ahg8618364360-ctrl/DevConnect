@@ -102,11 +102,13 @@ export interface PublicProfile {
   linkedinUrl: string | null;
   portfolioUrl: string | null;
   createdAt: string;
+  connectionCount: number;
   skills: SkillDto[];
   projects: ProjectDto[];
 }
 
 export interface MyProfile extends AuthUser {
+  connectionCount: number;
   skills: SkillDto[];
   projects: ProjectDto[];
 }
