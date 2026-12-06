@@ -4,6 +4,7 @@ import { BlogDetailPage } from './pages/BlogDetailPage';
 import { BlogListPage } from './pages/BlogListPage';
 import { CreateBlogPage } from './pages/CreateBlogPage';
 import { DashboardPage } from './pages/DashboardPage';
+import { DevelopersPage } from './pages/DevelopersPage';
 import { EditBlogPage } from './pages/EditBlogPage';
 import { LoginPage } from './pages/LoginPage';
 import { ProfilePage } from './pages/ProfilePage';
@@ -28,6 +29,7 @@ export function App() {
           </ProtectedRoute>
         }
       />
+      <Route path="/developers" element={<DevelopersPage />} />
       <Route path="/developers/:username" element={<ProfilePage mode="public" />} />
       <Route path="/blogs" element={<BlogListPage />} />
       <Route

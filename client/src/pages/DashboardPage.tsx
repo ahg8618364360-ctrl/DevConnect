@@ -194,14 +194,20 @@ export function DashboardPage() {
 
         {/* Public Developer Profiles Showcase Links */}
         <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <h2 className="text-base font-semibold text-[#0F172A]">Featured Developers</h2>
               <p className="mt-0.5 text-sm text-slate-600">
                 Browse public developer portfolios, skills, and project showcases.
               </p>
             </div>
-            <Users className="h-5 w-5 text-[#1E3A8A]" aria-hidden="true" />
+            <Link
+              to="/developers"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-[#1E3A8A] transition-colors hover:bg-slate-50"
+            >
+              <Users className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Browse directory</span>
+            </Link>
           </div>
 
           <div className="mt-4 grid gap-4 sm:grid-cols-3">

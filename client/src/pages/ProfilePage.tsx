@@ -565,9 +565,17 @@ export function ProfilePage({ mode }: ProfilePageProps) {
               aria-labelledby="discover-heading"
               className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs"
             >
-              <h2 id="discover-heading" className="text-base font-semibold text-[#0F172A]">
-                Explore Developers
-              </h2>
+              <div className="flex items-center justify-between gap-2">
+                <h2 id="discover-heading" className="text-base font-semibold text-[#0F172A]">
+                  Explore Developers
+                </h2>
+                <Link
+                  to="/developers"
+                  className="text-xs font-semibold text-[#1E3A8A] hover:text-blue-700"
+                >
+                  View all
+                </Link>
+              </div>
               <p className="mt-1 text-xs text-slate-600">
                 Preview public developer profiles across DevConnect.
               </p>

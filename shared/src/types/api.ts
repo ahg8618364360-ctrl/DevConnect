@@ -168,3 +168,46 @@ export interface CreateBlogPostRequest {
 }
 
 export type UpdateBlogPostRequest = Partial<CreateBlogPostRequest>;
+
+export type UserDiscoverySort = 'newest' | 'oldest' | 'name_asc' | 'name_desc';
+
+export interface UserDiscoveryItemDto {
+  id: string;
+  name: string;
+  username: string;
+  avatar: string | null;
+  bio: string | null;
+  location: string | null;
+  createdAt: string;
+  skills: SkillDto[];
+  projectCount: number;
+}
+
+export interface PaginationMeta {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+  hasNextPage: boolean;
+  hasPrevPage: boolean;
+}
+
+export interface UserDiscoveryFiltersMeta {
+  availableSkills: string[];
+  availableLocations: string[];
+}
+
+export interface UserDiscoveryPayload {
+  users: UserDiscoveryItemDto[];
+  pagination: PaginationMeta;
+  filters: UserDiscoveryFiltersMeta;
+}
+
+export interface UserDiscoveryQuery {
+  q?: string;
+  skill?: string;
+  location?: string;
+  page?: number;
+  limit?: number;
+  sort?: UserDiscoverySort;
+}

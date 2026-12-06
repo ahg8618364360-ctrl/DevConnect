@@ -14,6 +14,7 @@ export type {
   HealthStatus,
   LoginRequest,
   MyProfile,
+  PaginationMeta,
   ProjectAuthorDto,
   ProjectDto,
   PublicProfile,
@@ -24,5 +25,10 @@ export type {
   UpdateProfileRequest,
   UpdateProjectRequest,
   UpdateSkillRequest,
+  UserDiscoveryFiltersMeta,
+  UserDiscoveryItemDto,
+  UserDiscoveryPayload,
+  UserDiscoveryQuery,
+  UserDiscoverySort,
 } from './types/api.js';
 export { createApiResponse, formatUptime, isNonEmptyString } from './utils/format.js';

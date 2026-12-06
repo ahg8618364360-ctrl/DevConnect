@@ -19,6 +19,8 @@ import {
   type UpdateProfileRequest,
   type UpdateProjectRequest,
   type UpdateSkillRequest,
+  type UserDiscoveryPayload,
+  type UserDiscoveryQuery,
 } from '@devconnect/shared';
 
 const rawBaseUrl = import.meta.env.VITE_API_URL?.trim() ?? '';
@@ -273,4 +275,18 @@ export async function deleteBlogPost(idOrSlug: string): Promise<void> {
       method: 'DELETE',
     },
   );
+}
+
+export async function fetchDiscoverUsers(query: UserDiscoveryQuery): Promise<UserDiscoveryPayload> {
+  const params = new URLSearchParams();
+  if (query.q?.trim()) params.set('q', query.q.trim());
+  if (query.skill?.trim()) params.set('skill', query.skill.trim());
+  if (query.location?.trim()) params.set('location', query.location.trim());
+  if (query.page !== undefined) params.set('page', String(query.page));
+  if (query.limit !== undefined) params.set('limit', String(query.limit));
+  if (query.sort) params.set('sort', query.sort);
+
+  const suffix = params.toString();
+  const path = suffix ? `${API_ROUTES.USERS.BASE}?${suffix}` : API_ROUTES.USERS.BASE;
+  return apiRequest<UserDiscoveryPayload>(path);
 }

@@ -61,6 +61,9 @@ export function AppShell({ children }: AppShellProps) {
                   </NavLink>
                 </>
               )}
+              <NavLink to="/developers" end className={navLinkClass}>
+                Developers
+              </NavLink>
               <NavLink to="/blogs" className={navLinkClass}>
                 Technical Blog
               </NavLink>
@@ -155,6 +158,9 @@ export function AppShell({ children }: AppShellProps) {
             </NavLink>
             <NavLink to="/profile" className={navLinkClass}>
               My Profile
+            </NavLink>
+            <NavLink to="/developers" end className={navLinkClass}>
+              Developers
             </NavLink>
             <NavLink to="/blogs" className={navLinkClass}>
               Blog
