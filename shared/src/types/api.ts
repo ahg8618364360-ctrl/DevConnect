@@ -211,3 +211,44 @@ export interface UserDiscoveryQuery {
   limit?: number;
   sort?: UserDiscoverySort;
 }
+
+export type ConnectionStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED';
+
+export type RelationshipState = 'SELF' | 'NONE' | 'PENDING_SENT' | 'PENDING_RECEIVED' | 'ACCEPTED';
+
+export interface ConnectionUserDto {
+  id: string;
+  name: string;
+  username: string;
+  avatar: string | null;
+  bio: string | null;
+  location: string | null;
+}
+
+export interface ConnectionDto {
+  id: string;
+  requesterId: string;
+  receiverId: string;
+  status: ConnectionStatus;
+  createdAt: string;
+  updatedAt: string;
+  user: ConnectionUserDto;
+}
+
+export interface MutualConnectionsPayload {
+  targetUserId: string;
+  mutualConnections: ConnectionUserDto[];
+  count: number;
+}
+
+export interface ConnectionStatusPayload {
+  targetUserId: string;
+  relationship: RelationshipState;
+  connectionId: string | null;
+  mutualCount: number;
+}
+
+export interface SendConnectionRequest {
+  receiverId?: string;
+  username?: string;
+}

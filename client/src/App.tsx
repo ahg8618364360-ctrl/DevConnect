@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { ProtectedRoute, PublicOnlyRoute } from './components/RouteGuards';
 import { BlogDetailPage } from './pages/BlogDetailPage';
 import { BlogListPage } from './pages/BlogListPage';
+import { ConnectionsPage } from './pages/ConnectionsPage';
 import { CreateBlogPage } from './pages/CreateBlogPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { DevelopersPage } from './pages/DevelopersPage';
@@ -30,6 +31,14 @@ export function App() {
         }
       />
       <Route path="/developers" element={<DevelopersPage />} />
+      <Route
+        path="/connections"
+        element={
+          <ProtectedRoute>
+            <ConnectionsPage />
+          </ProtectedRoute>
+        }
+      />
       <Route path="/developers/:username" element={<ProfilePage mode="public" />} />
       <Route path="/blogs" element={<BlogListPage />} />
       <Route

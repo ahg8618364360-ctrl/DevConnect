@@ -5,15 +5,19 @@ import {
   type AuthPayload,
   type AuthUser,
   type BlogPostDto,
+  type ConnectionDto,
+  type ConnectionStatusPayload,
   type CreateBlogPostRequest,
   type CreateProjectRequest,
   type CreateSkillRequest,
   type HealthStatus,
   type LoginRequest,
+  type MutualConnectionsPayload,
   type MyProfile,
   type ProjectDto,
   type PublicProfile,
   type RegisterRequest,
+  type SendConnectionRequest,
   type SkillDto,
   type UpdateBlogPostRequest,
   type UpdateProfileRequest,
@@ -289,4 +293,77 @@ export async function fetchDiscoverUsers(query: UserDiscoveryQuery): Promise<Use
   const suffix = params.toString();
   const path = suffix ? `${API_ROUTES.USERS.BASE}?${suffix}` : API_ROUTES.USERS.BASE;
   return apiRequest<UserDiscoveryPayload>(path);
+}
+
+export async function fetchAcceptedConnections(): Promise<ConnectionDto[]> {
+  const data = await apiRequest<{ connections: ConnectionDto[] }>(API_ROUTES.CONNECTIONS.BASE);
+  return data.connections;
+}
+
+export async function fetchReceivedRequests(): Promise<ConnectionDto[]> {
+  const data = await apiRequest<{ requests: ConnectionDto[] }>(API_ROUTES.CONNECTIONS.RECEIVED);
+  return data.requests;
+}
+
+export async function fetchSentRequests(): Promise<ConnectionDto[]> {
+  const data = await apiRequest<{ requests: ConnectionDto[] }>(API_ROUTES.CONNECTIONS.SENT);
+  return data.requests;
+}
+
+export async function fetchMutualConnections(target: string): Promise<MutualConnectionsPayload> {
+  return apiRequest<MutualConnectionsPayload>(
+    `${API_ROUTES.CONNECTIONS.MUTUAL}/${encodeURIComponent(target.trim())}`,
+  );
+}
+
+export async function fetchConnectionStatus(target: string): Promise<ConnectionStatusPayload> {
+  return apiRequest<ConnectionStatusPayload>(
+    `${API_ROUTES.CONNECTIONS.STATUS}/${encodeURIComponent(target.trim())}`,
+  );
+}
+
+export async function sendConnectionRequest(input: SendConnectionRequest): Promise<ConnectionDto> {
+  const data = await apiRequest<{ connection: ConnectionDto }>(API_ROUTES.CONNECTIONS.BASE, {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+  return data.connection;
+}
+
+export async function acceptConnectionRequest(connectionId: string): Promise<ConnectionDto> {
+  const data = await apiRequest<{ connection: ConnectionDto }>(
+    `${API_ROUTES.CONNECTIONS.BASE}/${encodeURIComponent(connectionId)}/accept`,
+    {
+      method: 'PATCH',
+    },
+  );
+  return data.connection;
+}
+
+export async function rejectConnectionRequest(connectionId: string): Promise<ConnectionDto> {
+  const data = await apiRequest<{ connection: ConnectionDto }>(
+    `${API_ROUTES.CONNECTIONS.BASE}/${encodeURIComponent(connectionId)}/reject`,
+    {
+      method: 'PATCH',
+    },
+  );
+  return data.connection;
+}
+
+export async function cancelConnectionRequest(connectionId: string): Promise<void> {
+  await apiRequest<Record<string, never>>(
+    `${API_ROUTES.CONNECTIONS.BASE}/${encodeURIComponent(connectionId)}/cancel`,
+    {
+      method: 'DELETE',
+    },
+  );
+}
+
+export async function removeConnection(connectionId: string): Promise<void> {
+  await apiRequest<Record<string, never>>(
+    `${API_ROUTES.CONNECTIONS.BASE}/${encodeURIComponent(connectionId)}`,
+    {
+      method: 'DELETE',
+    },
+  );
 }

@@ -5,6 +5,7 @@ import { healthRouter } from './health.routes.js';
 import { createProfileRouter } from './profile.routes.js';
 import { createProjectRouter } from './project.routes.js';
 import { createBlogRouter } from './blog.routes.js';
+import { createConnectionRouter } from './connection.routes.js';
 import { createUserRouter } from './user.routes.js';
 
 export interface ApiRouterOptions {
@@ -21,6 +22,7 @@ export function createApiRouter(options?: ApiRouterOptions) {
   router.use('/projects', createProjectRouter());
   router.use('/blogs', createBlogRouter());
   router.use('/users', createUserRouter());
+  router.use('/connections', createConnectionRouter());
 
   return router;
 }

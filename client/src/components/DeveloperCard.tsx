@@ -1,16 +1,28 @@
 import { useState } from 'react';
-import type { UserDiscoveryItemDto } from '@devconnect/shared';
-import { ArrowRight, FolderGit2, MapPin, UserPlus } from 'lucide-react';
+import type { RelationshipState, UserDiscoveryItemDto } from '@devconnect/shared';
+import { ArrowRight, FolderGit2, MapPin } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { AvatarDisplay } from './AvatarDisplay';
+import { ConnectionActionButton } from './ConnectionActionButton';
 
 interface DeveloperCardProps {
   developer: UserDiscoveryItemDto;
+  relationship?: RelationshipState;
+  connectionId?: string | null;
+  isRelationshipLoading?: boolean;
   onSelectSkill?: (skillName: string) => void;
 }
 
-export function DeveloperCard({ developer, onSelectSkill }: DeveloperCardProps) {
-  const [connectNoticeVisible, setConnectNoticeVisible] = useState(false);
+export function DeveloperCard({
+  developer,
+  relationship = 'NONE',
+  connectionId = null,
+  isRelationshipLoading = false,
+  onSelectSkill,
+}: DeveloperCardProps) {
+  const [feedback, setFeedback] = useState<{ kind: 'success' | 'error'; message: string } | null>(
+    null,
+  );
 
   const visibleSkills = developer.skills.slice(0, 5);
   const remainingSkills = Math.max(0, developer.skills.length - visibleSkills.length);
@@ -89,33 +101,35 @@ export function DeveloperCard({ developer, onSelectSkill }: DeveloperCardProps) 
           </span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Link
             to={`/developers/${encodeURIComponent(developer.username)}`}
-            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#1E3A8A] px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-800"
+            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] transition-colors hover:bg-slate-50"
           >
             <span>View profile</span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
 
-          <button
-            type="button"
-            onClick={() => setConnectNoticeVisible((prev) => !prev)}
-            title="Connections module coming soon"
-            aria-expanded={connectNoticeVisible}
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50"
-          >
-            <UserPlus className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
-            <span>Connect</span>
-          </button>
+          <ConnectionActionButton
+            targetUserId={developer.id}
+            relationship={relationship}
+            connectionId={connectionId}
+            compact
+            loading={isRelationshipLoading}
+            onStatusFeedback={setFeedback}
+          />
         </div>
 
-        {connectNoticeVisible && (
+        {feedback && (
           <p
-            role="status"
-            className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] text-slate-600"
+            role={feedback.kind === 'error' ? 'alert' : 'status'}
+            className={`rounded-lg border px-2.5 py-1.5 text-[11px] ${
+              feedback.kind === 'error'
+                ? 'border-rose-200 bg-rose-50 text-rose-700'
+                : 'border-emerald-200 bg-emerald-50 text-emerald-800'
+            }`}
           >
-            Connection requests will be enabled once the connections module is completed.
+            {feedback.message}
           </p>
         )}
       </div>

@@ -1,5 +1,5 @@
-import { useId, useState } from 'react';
-import type { UserDiscoverySort } from '@devconnect/shared';
+import { useId, useMemo, useState } from 'react';
+import type { RelationshipState, UserDiscoverySort } from '@devconnect/shared';
 import {
   ChevronLeft,
   ChevronRight,
@@ -13,6 +13,12 @@ import {
 } from 'lucide-react';
 import { AppShell } from '../components/AppShell';
 import { DeveloperCard } from '../components/DeveloperCard';
+import { useCurrentUser } from '../hooks/useAuth';
+import {
+  useAcceptedConnections,
+  useReceivedRequests,
+  useSentRequests,
+} from '../hooks/useConnections';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { useDiscoverUsers } from '../hooks/useUsers';
 import { getApiErrorMessage } from '../lib/api';
@@ -22,6 +28,31 @@ const PAGE_SIZE_OPTIONS = [6, 9, 12, 24] as const;
 export function DevelopersPage() {
   const skillsDatalistId = useId();
   const locationsDatalistId = useId();
+  const { data: currentUser } = useCurrentUser();
+
+  const acceptedQuery = useAcceptedConnections(Boolean(currentUser));
+  const receivedQuery = useReceivedRequests(Boolean(currentUser));
+  const sentQuery = useSentRequests(Boolean(currentUser));
+  const isRelationshipLoading =
+    Boolean(currentUser) &&
+    (acceptedQuery.isLoading || receivedQuery.isLoading || sentQuery.isLoading);
+
+  const relationshipMap = useMemo(() => {
+    const map = new Map<string, { relationship: RelationshipState; connectionId: string | null }>();
+    if (currentUser) {
+      map.set(currentUser.id, { relationship: 'SELF', connectionId: null });
+    }
+    for (const item of acceptedQuery.data ?? []) {
+      map.set(item.user.id, { relationship: 'ACCEPTED', connectionId: item.id });
+    }
+    for (const item of sentQuery.data ?? []) {
+      map.set(item.user.id, { relationship: 'PENDING_SENT', connectionId: item.id });
+    }
+    for (const item of receivedQuery.data ?? []) {
+      map.set(item.user.id, { relationship: 'PENDING_RECEIVED', connectionId: item.id });
+    }
+    return map;
+  }, [currentUser, acceptedQuery.data, sentQuery.data, receivedQuery.data]);
 
   const [searchInput, setSearchInput] = useState('');
   const [skillInput, setSkillInput] = useState('');
@@ -330,13 +361,19 @@ export function DevelopersPage() {
         ) : (
           <>
             <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-              {users.map((developer) => (
-                <DeveloperCard
-                  key={developer.id}
-                  developer={developer}
-                  onSelectSkill={handleSelectSkillFromCard}
-                />
-              ))}
+              {users.map((developer) => {
+                const relation = relationshipMap.get(developer.id);
+                return (
+                  <DeveloperCard
+                    key={developer.id}
+                    developer={developer}
+                    relationship={relation?.relationship ?? 'NONE'}
+                    connectionId={relation?.connectionId ?? null}
+                    isRelationshipLoading={isRelationshipLoading}
+                    onSelectSkill={handleSelectSkillFromCard}
+                  />
+                );
+              })}
             </div>
 
             {/* Pagination Bar */}

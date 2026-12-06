@@ -19,12 +19,14 @@ import { Link, useParams } from 'react-router-dom';
 import { AppShell } from '../components/AppShell';
 import { AvatarDisplay } from '../components/AvatarDisplay';
 import { BlogCard } from '../components/BlogCard';
+import { ConnectionActionButton } from '../components/ConnectionActionButton';
 import { EditProfileModal } from '../components/EditProfileModal';
 import { ProjectCard } from '../components/ProjectCard';
 import { ProjectModal } from '../components/ProjectModal';
 import { SkillsSection } from '../components/SkillsSection';
 import { useCurrentUser } from '../hooks/useAuth';
 import { useBlogsByAuthor, useDeleteBlogMutation } from '../hooks/useBlogs';
+import { useConnectionStatus, useMutualConnections } from '../hooks/useConnections';
 import { useMyProfile, usePublicProfile } from '../hooks/useProfile';
 import { useDeleteProjectMutation } from '../hooks/useProjects';
 import { ApiClientError, getApiErrorMessage } from '../lib/api';
@@ -84,6 +86,19 @@ export function ProfilePage({ mode }: ProfilePageProps) {
       profile &&
       currentUser.username.toLowerCase() === profile.username.toLowerCase(),
     );
+
+  const canQueryRelationship = Boolean(
+    currentUser && profile && !isOwner && !isViewingOwnPublicUrl,
+  );
+  const connectionStatusQuery = useConnectionStatus(profile?.id, canQueryRelationship);
+  const mutualConnectionsQuery = useMutualConnections(profile?.id, canQueryRelationship);
+  const [connectionFeedback, setConnectionFeedback] = useState<{
+    targetId: string;
+    kind: 'success' | 'error';
+    message: string;
+  } | null>(null);
+  const activeConnectionFeedback =
+    profile && connectionFeedback?.targetId === profile.id ? connectionFeedback : null;
 
   const handleOpenCreateProject = () => {
     setEditingProject(null);
@@ -258,7 +273,7 @@ export function ProfilePage({ mode }: ProfilePageProps) {
                 </div>
               </div>
 
-              {isOwner && (
+              {isOwner ? (
                 <div className="flex flex-wrap items-center gap-2.5">
                   <button
                     type="button"
@@ -277,6 +292,42 @@ export function ProfilePage({ mode }: ProfilePageProps) {
                     <span>Add project</span>
                   </button>
                 </div>
+              ) : (
+                !isViewingOwnPublicUrl && (
+                  <div className="flex flex-col items-start gap-2 sm:items-end">
+                    <ConnectionActionButton
+                      key={profile.id}
+                      targetUserId={profile.id}
+                      relationship={connectionStatusQuery.data?.relationship ?? 'NONE'}
+                      connectionId={connectionStatusQuery.data?.connectionId ?? null}
+                      loading={canQueryRelationship && connectionStatusQuery.isLoading}
+                      disabled={canQueryRelationship && connectionStatusQuery.isError}
+                      onStatusFeedback={(notice) =>
+                        setConnectionFeedback({ targetId: profile.id, ...notice })
+                      }
+                    />
+                    {connectionStatusQuery.isError && (
+                      <p role="alert" className="text-xs font-medium text-rose-700">
+                        {getApiErrorMessage(
+                          connectionStatusQuery.error,
+                          'Unable to load connection status.',
+                        )}
+                      </p>
+                    )}
+                    {activeConnectionFeedback && (
+                      <p
+                        role={activeConnectionFeedback.kind === 'error' ? 'alert' : 'status'}
+                        className={`text-xs font-medium ${
+                          activeConnectionFeedback.kind === 'error'
+                            ? 'text-rose-700'
+                            : 'text-emerald-700'
+                        }`}
+                      >
+                        {activeConnectionFeedback.message}
+                      </p>
+                    )}
+                  </div>
+                )
               )}
             </div>
 
@@ -548,6 +599,50 @@ export function ProfilePage({ mode }: ProfilePageProps) {
                     } in the DevConnect network.`
                   : `${isOwner ? 'Your network is getting started.' : `${profile.name} has 0 connections yet.`} Build out skills and projects to connect with peers.`}
               </p>
+
+              {isOwner && (
+                <Link
+                  to="/connections"
+                  className="mt-4 inline-flex w-full items-center justify-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-[#1E3A8A] transition-colors hover:bg-slate-50"
+                >
+                  Manage connections &amp; requests
+                </Link>
+              )}
+
+              {canQueryRelationship && mutualConnectionsQuery.data && (
+                <div className="mt-4 rounded-xl border border-slate-200 bg-[#F8FAFC] p-3">
+                  <p className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
+                    Mutual Connections ({mutualConnectionsQuery.data.count})
+                  </p>
+                  {mutualConnectionsQuery.data.count === 0 ? (
+                    <p className="mt-1.5 text-xs text-slate-500">
+                      No mutual connections with {profile.name} yet.
+                    </p>
+                  ) : (
+                    <ul className="mt-2 space-y-1.5">
+                      {mutualConnectionsQuery.data.mutualConnections.map((mutual) => (
+                        <li key={mutual.id}>
+                          <Link
+                            to={`/developers/${encodeURIComponent(mutual.username)}`}
+                            className="flex items-center gap-2 rounded-lg bg-white px-2.5 py-1.5 text-xs font-medium text-[#0F172A] transition-colors hover:text-[#1E3A8A]"
+                          >
+                            <AvatarDisplay
+                              name={mutual.name}
+                              avatarUrl={mutual.avatar}
+                              size="sm"
+                              className="h-6 w-6 text-[10px]"
+                            />
+                            <span className="truncate">{mutual.name}</span>
+                            <span className="ml-auto font-mono text-[11px] text-slate-500">
+                              @{mutual.username}
+                            </span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
 
               {isOwner && isMyProfile(profile) && (
                 <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5">

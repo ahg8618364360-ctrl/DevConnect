@@ -2,6 +2,7 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { Code2, Loader2, LogOut, Search, User } from 'lucide-react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useCurrentUser, useLogoutMutation } from '../hooks/useAuth';
+import { useReceivedRequests } from '../hooks/useConnections';
 import { AvatarDisplay } from './AvatarDisplay';
 
 interface AppShellProps {
@@ -11,6 +12,8 @@ interface AppShellProps {
 export function AppShell({ children }: AppShellProps) {
   const navigate = useNavigate();
   const { data: user } = useCurrentUser();
+  const { data: receivedRequests } = useReceivedRequests(Boolean(user));
+  const pendingCount = receivedRequests?.length ?? 0;
   const logoutMutation = useLogoutMutation();
   const [searchUsername, setSearchUsername] = useState('');
 
@@ -58,6 +61,14 @@ export function AppShell({ children }: AppShellProps) {
                   </NavLink>
                   <NavLink to="/profile" className={navLinkClass}>
                     My Profile
+                  </NavLink>
+                  <NavLink to="/connections" className={navLinkClass}>
+                    <span>Connections</span>
+                    {pendingCount > 0 && (
+                      <span className="ml-1.5 inline-flex items-center justify-center rounded-full bg-blue-500 px-1.5 py-0.5 font-mono text-[10px] font-bold leading-none text-white">
+                        {pendingCount}
+                      </span>
+                    )}
                   </NavLink>
                 </>
               )}
@@ -158,6 +169,9 @@ export function AppShell({ children }: AppShellProps) {
             </NavLink>
             <NavLink to="/profile" className={navLinkClass}>
               My Profile
+            </NavLink>
+            <NavLink to="/connections" className={navLinkClass}>
+              Connections{pendingCount > 0 ? ` (${pendingCount})` : ''}
             </NavLink>
             <NavLink to="/developers" end className={navLinkClass}>
               Developers

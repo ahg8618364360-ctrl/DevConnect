@@ -24,4 +24,11 @@ export const API_ROUTES = {
   USERS: {
     BASE: '/api/users',
   },
+  CONNECTIONS: {
+    BASE: '/api/connections',
+    RECEIVED: '/api/connections/requests/received',
+    SENT: '/api/connections/requests/sent',
+    MUTUAL: '/api/connections/mutual',
+    STATUS: '/api/connections/status',
+  },
 } as const;
