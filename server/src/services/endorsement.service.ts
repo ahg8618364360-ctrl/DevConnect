@@ -7,9 +7,11 @@ import type {
   SkillEndorsementsPayload,
 } from '@devconnect/shared';
 import { z } from 'zod';
-import { ConnectionStatus, Prisma } from '../generated/prisma/client.js';
+import { ConnectionStatus, NotificationType, Prisma } from '../generated/prisma/client.js';
 import { requireDatabase } from '../lib/prisma.js';
+import { emitNewNotification } from '../lib/socket.js';
 import { AppError } from '../utils/errors.js';
+import { createNotificationInTx } from './notification.service.js';
 
 const ENDORSER_SELECT = {
   id: true,
@@ -74,7 +76,7 @@ export async function endorseSkill(
 ): Promise<CreateEndorsementPayload> {
   const prisma = requireDatabase();
 
-  return prisma.$transaction(async (tx) => {
+  const result = await prisma.$transaction(async (tx) => {
     // Serialize concurrent endorsements or deletion of the target skill row.
     await tx.$executeRaw`SELECT 1 FROM "Skill" WHERE "id" = ${skillId} FOR UPDATE`;
 
@@ -137,10 +139,20 @@ export async function endorseSkill(
       });
 
       const endorsementCount = await tx.endorsement.count({ where: { skillId } });
+      const notificationPayload = await createNotificationInTx(tx, {
+        recipientId: skill.userId,
+        actorId: currentUserId,
+        type: NotificationType.SKILL_ENDORSED,
+        message: `${created.endorsedBy.name} endorsed your ${skill.name} skill.`,
+      });
 
       return {
-        endorsement: mapEndorsement(created),
-        endorsementCount,
+        recipientId: skill.userId,
+        payload: {
+          endorsement: mapEndorsement(created),
+          endorsementCount,
+        },
+        notificationPayload,
       };
     } catch (error) {
       if (isUniqueViolation(error)) {
@@ -149,6 +161,9 @@ export async function endorseSkill(
       throw error;
     }
   });
+
+  emitNewNotification(result.recipientId, result.notificationPayload);
+  return result.payload;
 }
 
 export async function removeEndorsement(

@@ -37,4 +37,15 @@ export const API_ROUTES = {
     BY_SKILL: '/api/endorsements/skill',
     BY_DEVELOPER: '/api/endorsements/developer',
   },
+  NOTIFICATIONS: {
+    BASE: '/api/notifications',
+    UNREAD_COUNT: '/api/notifications/unread-count',
+    READ_ALL: '/api/notifications/read-all',
+  },
+} as const;
+
+export const SOCKET_EVENTS = {
+  NOTIFICATION_NEW: 'notification:new',
+  NOTIFICATION_READ: 'notification:read',
+  NOTIFICATION_READ_ALL: 'notification:read-all',
 } as const;

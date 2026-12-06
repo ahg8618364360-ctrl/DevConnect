@@ -17,6 +17,8 @@ import {
   type LoginRequest,
   type MutualConnectionsPayload,
   type MyProfile,
+  type NotificationDto,
+  type NotificationsPayload,
   type PopularSkillsPayload,
   type ProjectDto,
   type PublicProfile,
@@ -409,6 +411,48 @@ export async function removeEndorsement(
     `${API_ROUTES.ENDORSEMENTS.BASE}/${encodeURIComponent(endorsementId)}`,
     {
       method: 'DELETE',
+    },
+  );
+}
+
+export async function fetchNotifications(options?: {
+  unreadOnly?: boolean;
+  limit?: number;
+}): Promise<NotificationsPayload> {
+  const params = new URLSearchParams();
+  if (options?.unreadOnly) params.set('unreadOnly', 'true');
+  if (options?.limit !== undefined) params.set('limit', String(options.limit));
+  const suffix = params.toString();
+  const path = suffix
+    ? `${API_ROUTES.NOTIFICATIONS.BASE}?${suffix}`
+    : API_ROUTES.NOTIFICATIONS.BASE;
+  return apiRequest<NotificationsPayload>(path);
+}
+
+export async function fetchUnreadNotificationCount(): Promise<number> {
+  const data = await apiRequest<{ unreadCount: number }>(API_ROUTES.NOTIFICATIONS.UNREAD_COUNT);
+  return data.unreadCount;
+}
+
+export async function markNotificationRead(
+  notificationId: string,
+): Promise<{ notification: NotificationDto; unreadCount: number }> {
+  return apiRequest<{ notification: NotificationDto; unreadCount: number }>(
+    `${API_ROUTES.NOTIFICATIONS.BASE}/${encodeURIComponent(notificationId)}/read`,
+    {
+      method: 'PATCH',
+    },
+  );
+}
+
+export async function markAllNotificationsRead(): Promise<{
+  updatedCount: number;
+  unreadCount: number;
+}> {
+  return apiRequest<{ updatedCount: number; unreadCount: number }>(
+    API_ROUTES.NOTIFICATIONS.READ_ALL,
+    {
+      method: 'PATCH',
     },
   );
 }

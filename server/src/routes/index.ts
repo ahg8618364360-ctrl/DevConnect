@@ -7,6 +7,7 @@ import { createProjectRouter } from './project.routes.js';
 import { createBlogRouter } from './blog.routes.js';
 import { createConnectionRouter } from './connection.routes.js';
 import { createEndorsementRouter } from './endorsement.routes.js';
+import { createNotificationRouter } from './notification.routes.js';
 import { createUserRouter } from './user.routes.js';
 
 export interface ApiRouterOptions {
@@ -25,6 +26,7 @@ export function createApiRouter(options?: ApiRouterOptions) {
   router.use('/users', createUserRouter());
   router.use('/connections', createConnectionRouter());
   router.use('/endorsements', createEndorsementRouter());
+  router.use('/notifications', createNotificationRouter());
 
   return router;
 }

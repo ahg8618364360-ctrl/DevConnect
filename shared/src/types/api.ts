@@ -315,3 +315,34 @@ export interface PopularSkillDto {
 export interface PopularSkillsPayload {
   skills: PopularSkillDto[];
 }
+
+export type NotificationType =
+  'CONNECTION_REQUEST' | 'CONNECTION_ACCEPTED' | 'SKILL_ENDORSED' | 'SYSTEM';
+
+export interface NotificationActorDto {
+  id: string;
+  name: string;
+  username: string;
+  avatar: string | null;
+}
+
+export interface NotificationDto {
+  id: string;
+  recipientId: string;
+  actorId: string | null;
+  type: NotificationType;
+  message: string;
+  read: boolean;
+  createdAt: string;
+  actor: NotificationActorDto | null;
+}
+
+export interface NotificationsPayload {
+  notifications: NotificationDto[];
+  unreadCount: number;
+}
+
+export interface NotificationRealtimePayload {
+  notification: NotificationDto;
+  unreadCount: number;
+}

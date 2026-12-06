@@ -3,13 +3,16 @@ import type {
   ConnectionStatusPayload,
   ConnectionUserDto,
   MutualConnectionsPayload,
+  NotificationRealtimePayload,
   RelationshipState,
 } from '@devconnect/shared';
 import { z } from 'zod';
-import { ConnectionStatus, type Prisma } from '../generated/prisma/client.js';
+import { ConnectionStatus, NotificationType, type Prisma } from '../generated/prisma/client.js';
 import { requireDatabase } from '../lib/prisma.js';
+import { emitNewNotification } from '../lib/socket.js';
 import { AppError } from '../utils/errors.js';
 import type { ValidatedSendConnectionInput } from '../validators/connection.validator.js';
+import { createNotificationInTx } from './notification.service.js';
 
 const USER_SUMMARY_SELECT = {
   id: true,
@@ -129,7 +132,7 @@ export async function sendConnectionRequest(
 
   const [firstId, secondId] = [requesterId, receiverId].sort();
 
-  const created = await prisma.$transaction(async (tx) => {
+  const result = await prisma.$transaction(async (tx) => {
     // Serialize concurrent A->B and B->A connection mutations cleanly on the sorted user pair.
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${firstId}), hashtext(${secondId}))`;
 
@@ -145,6 +148,8 @@ export async function sendConnectionRequest(
         receiver: { select: USER_SUMMARY_SELECT },
       },
     });
+
+    let connectionRow: ConnectionRowWithUsers;
 
     if (existing) {
       if (existing.status === ConnectionStatus.ACCEPTED) {
@@ -166,8 +171,20 @@ export async function sendConnectionRequest(
       }
 
       // Re-opening after a previous REJECTED request preserves single-row pair uniqueness.
-      return tx.connection.update({
+      connectionRow = await tx.connection.update({
         where: { id: existing.id },
+        data: {
+          requesterId,
+          receiverId,
+          status: ConnectionStatus.PENDING,
+        },
+        include: {
+          requester: { select: USER_SUMMARY_SELECT },
+          receiver: { select: USER_SUMMARY_SELECT },
+        },
+      });
+    } else {
+      connectionRow = await tx.connection.create({
         data: {
           requesterId,
           receiverId,
@@ -180,20 +197,18 @@ export async function sendConnectionRequest(
       });
     }
 
-    return tx.connection.create({
-      data: {
-        requesterId,
-        receiverId,
-        status: ConnectionStatus.PENDING,
-      },
-      include: {
-        requester: { select: USER_SUMMARY_SELECT },
-        receiver: { select: USER_SUMMARY_SELECT },
-      },
+    const notificationPayload: NotificationRealtimePayload = await createNotificationInTx(tx, {
+      recipientId: receiverId,
+      actorId: requesterId,
+      type: NotificationType.CONNECTION_REQUEST,
+      message: `${connectionRow.requester.name} sent you a connection request.`,
     });
+
+    return { connectionRow, notificationPayload };
   });
 
-  return mapConnectionForViewer(created, requesterId);
+  emitNewNotification(receiverId, result.notificationPayload);
+  return mapConnectionForViewer(result.connectionRow, requesterId);
 }
 
 async function lockAndFindConnection(tx: Prisma.TransactionClient, connectionId: string) {
@@ -211,7 +226,7 @@ export async function acceptConnectionRequest(
 ): Promise<ConnectionDto> {
   const prisma = requireDatabase();
 
-  const updated = await prisma.$transaction(async (tx) => {
+  const result = await prisma.$transaction(async (tx) => {
     const existing = await lockAndFindConnection(tx, connectionId);
 
     if (!existing) {
@@ -232,7 +247,7 @@ export async function acceptConnectionRequest(
       );
     }
 
-    return tx.connection.update({
+    const updatedRow = await tx.connection.update({
       where: { id: connectionId },
       data: { status: ConnectionStatus.ACCEPTED },
       include: {
@@ -240,9 +255,19 @@ export async function acceptConnectionRequest(
         receiver: { select: USER_SUMMARY_SELECT },
       },
     });
+
+    const notificationPayload: NotificationRealtimePayload = await createNotificationInTx(tx, {
+      recipientId: updatedRow.requesterId,
+      actorId: currentUserId,
+      type: NotificationType.CONNECTION_ACCEPTED,
+      message: `${updatedRow.receiver.name} accepted your connection request.`,
+    });
+
+    return { updatedRow, notificationPayload };
   });
 
-  return mapConnectionForViewer(updated, currentUserId);
+  emitNewNotification(result.updatedRow.requesterId, result.notificationPayload);
+  return mapConnectionForViewer(result.updatedRow, currentUserId);
 }
 
 export async function rejectConnectionRequest(

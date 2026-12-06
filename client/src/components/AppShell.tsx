@@ -4,6 +4,7 @@ import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useCurrentUser, useLogoutMutation } from '../hooks/useAuth';
 import { useReceivedRequests } from '../hooks/useConnections';
 import { AvatarDisplay } from './AvatarDisplay';
+import { NotificationBell } from './NotificationBell';
 
 interface AppShellProps {
   children: ReactNode;
@@ -115,6 +116,7 @@ export function AppShell({ children }: AppShellProps) {
 
             {user ? (
               <div className="flex items-center gap-3">
+                <NotificationBell />
                 <Link
                   to="/profile"
                   className="flex items-center gap-2 rounded-lg px-2 py-1 transition-colors hover:bg-white/10"
@@ -172,6 +174,9 @@ export function AppShell({ children }: AppShellProps) {
             </NavLink>
             <NavLink to="/connections" className={navLinkClass}>
               Connections{pendingCount > 0 ? ` (${pendingCount})` : ''}
+            </NavLink>
+            <NavLink to="/notifications" className={navLinkClass}>
+              Notifications
             </NavLink>
             <NavLink to="/developers" end className={navLinkClass}>
               Developers

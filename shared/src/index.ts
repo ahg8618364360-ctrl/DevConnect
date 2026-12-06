@@ -1,4 +1,4 @@
-export { API_ROUTES } from './constants/api.js';
+export { API_ROUTES, SOCKET_EVENTS } from './constants/api.js';
 export type {
   ApiErrorResponse,
   ApiResponse,
@@ -25,6 +25,11 @@ export type {
   LoginRequest,
   MutualConnectionsPayload,
   MyProfile,
+  NotificationActorDto,
+  NotificationDto,
+  NotificationRealtimePayload,
+  NotificationsPayload,
+  NotificationType,
   PaginationMeta,
   PopularSkillDto,
   PopularSkillsPayload,
