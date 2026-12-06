@@ -31,4 +31,10 @@ export const API_ROUTES = {
     MUTUAL: '/api/connections/mutual',
     STATUS: '/api/connections/status',
   },
+  ENDORSEMENTS: {
+    BASE: '/api/endorsements',
+    POPULAR_SKILLS: '/api/endorsements/popular-skills',
+    BY_SKILL: '/api/endorsements/skill',
+    BY_DEVELOPER: '/api/endorsements/developer',
+  },
 } as const;

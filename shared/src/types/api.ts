@@ -252,3 +252,66 @@ export interface SendConnectionRequest {
   receiverId?: string;
   username?: string;
 }
+
+export interface EndorserSummaryDto {
+  id: string;
+  name: string;
+  username: string;
+  avatar: string | null;
+}
+
+export interface EndorsementDto {
+  id: string;
+  skillId: string;
+  skillName: string;
+  endorsedByUserId: string;
+  createdAt: string;
+  endorsedBy: EndorserSummaryDto;
+}
+
+export interface CreateEndorsementRequest {
+  skillId: string;
+}
+
+export interface CreateEndorsementPayload {
+  endorsement: EndorsementDto;
+  endorsementCount: number;
+}
+
+export interface SkillEndorsementsPayload {
+  skillId: string;
+  skillName: string;
+  ownerId: string;
+  endorsementCount: number;
+  viewerHasEndorsed: boolean;
+  viewerEndorsementId: string | null;
+  endorsements: EndorsementDto[];
+}
+
+export interface DeveloperSkillEndorsementSummaryDto {
+  skillId: string;
+  name: string;
+  endorsementCount: number;
+  viewerHasEndorsed: boolean;
+  viewerEndorsementId: string | null;
+}
+
+export interface DeveloperEndorsementsPayload {
+  developerId: string;
+  username: string;
+  totalEndorsements: number;
+  canEndorse: boolean;
+  topSkills: DeveloperSkillEndorsementSummaryDto[];
+  skills: DeveloperSkillEndorsementSummaryDto[];
+  endorsements: EndorsementDto[];
+}
+
+export interface PopularSkillDto {
+  name: string;
+  developerCount: number;
+  endorsementCount: number;
+}
+
+export interface PopularSkillsPayload {
+  skills: PopularSkillDto[];
+}

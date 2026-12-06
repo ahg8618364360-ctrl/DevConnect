@@ -27,6 +27,7 @@ import { SkillsSection } from '../components/SkillsSection';
 import { useCurrentUser } from '../hooks/useAuth';
 import { useBlogsByAuthor, useDeleteBlogMutation } from '../hooks/useBlogs';
 import { useConnectionStatus, useMutualConnections } from '../hooks/useConnections';
+import { useDeveloperEndorsements } from '../hooks/useEndorsements';
 import { useMyProfile, usePublicProfile } from '../hooks/useProfile';
 import { useDeleteProjectMutation } from '../hooks/useProjects';
 import { ApiClientError, getApiErrorMessage } from '../lib/api';
@@ -92,6 +93,7 @@ export function ProfilePage({ mode }: ProfilePageProps) {
   );
   const connectionStatusQuery = useConnectionStatus(profile?.id, canQueryRelationship);
   const mutualConnectionsQuery = useMutualConnections(profile?.id, canQueryRelationship);
+  const developerEndorsementsQuery = useDeveloperEndorsements(profile?.id, Boolean(profile));
   const [connectionFeedback, setConnectionFeedback] = useState<{
     targetId: string;
     kind: 'success' | 'error';
@@ -177,7 +179,10 @@ export function ProfilePage({ mode }: ProfilePageProps) {
     );
   }
 
-  const totalEndorsements = profile.skills.reduce((sum, skill) => sum + skill.endorsementCount, 0);
+  const totalEndorsements =
+    developerEndorsementsQuery.data?.totalEndorsements ??
+    profile.skills.reduce((sum, skill) => sum + skill.endorsementCount, 0);
+  const recentEndorsements = developerEndorsementsQuery.data?.endorsements.slice(0, 5) ?? [];
   const socialLinks: Array<{
     label: string;
     url: string;
@@ -387,7 +392,12 @@ export function ProfilePage({ mode }: ProfilePageProps) {
         {/* Main Two-Column Content */}
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="space-y-6 lg:col-span-2">
-            <SkillsSection skills={profile.skills} isOwner={isOwner} />
+            <SkillsSection
+              skills={profile.skills}
+              isOwner={isOwner}
+              endorsementData={developerEndorsementsQuery.data}
+              isViewerSignedIn={Boolean(currentUser)}
+            />
 
             {/* Projects Showcase */}
             <section
@@ -653,6 +663,56 @@ export function ProfilePage({ mode }: ProfilePageProps) {
                     {profile.email}
                   </p>
                 </div>
+              )}
+            </section>
+
+            <section
+              aria-labelledby="recent-endorsements-heading"
+              className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <h2
+                  id="recent-endorsements-heading"
+                  className="text-base font-semibold text-[#0F172A]"
+                >
+                  Recent Endorsements
+                </h2>
+                <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 font-mono text-[11px] font-medium text-slate-600">
+                  {totalEndorsements} total
+                </span>
+              </div>
+
+              {recentEndorsements.length === 0 ? (
+                <p className="mt-3 text-xs text-slate-500">
+                  {isOwner
+                    ? 'Endorsements from connected peers will appear here.'
+                    : `No endorsements recorded for ${profile.name} yet.`}
+                </p>
+              ) : (
+                <ul className="mt-3 space-y-2.5">
+                  {recentEndorsements.map((endorsement) => (
+                    <li
+                      key={endorsement.id}
+                      className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-[#F8FAFC] px-3 py-2"
+                    >
+                      <Link
+                        to={`/developers/${encodeURIComponent(endorsement.endorsedBy.username)}`}
+                        className="flex min-w-0 items-center gap-2 text-xs font-medium text-[#0F172A] hover:text-[#1E3A8A]"
+                      >
+                        <AvatarDisplay
+                          name={endorsement.endorsedBy.name}
+                          avatarUrl={endorsement.endorsedBy.avatar}
+                          size="sm"
+                          className="h-6 w-6 text-[10px]"
+                        />
+                        <span className="truncate">{endorsement.endorsedBy.name}</span>
+                      </Link>
+                      <span className="shrink-0 rounded-md border border-blue-200 bg-blue-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-[#1E3A8A]">
+                        {endorsement.skillName}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
               )}
             </section>
 

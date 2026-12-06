@@ -8,17 +8,22 @@ import {
   type ConnectionDto,
   type ConnectionStatusPayload,
   type CreateBlogPostRequest,
+  type CreateEndorsementPayload,
+  type CreateEndorsementRequest,
   type CreateProjectRequest,
   type CreateSkillRequest,
+  type DeveloperEndorsementsPayload,
   type HealthStatus,
   type LoginRequest,
   type MutualConnectionsPayload,
   type MyProfile,
+  type PopularSkillsPayload,
   type ProjectDto,
   type PublicProfile,
   type RegisterRequest,
   type SendConnectionRequest,
   type SkillDto,
+  type SkillEndorsementsPayload,
   type UpdateBlogPostRequest,
   type UpdateProfileRequest,
   type UpdateProjectRequest,
@@ -362,6 +367,46 @@ export async function cancelConnectionRequest(connectionId: string): Promise<voi
 export async function removeConnection(connectionId: string): Promise<void> {
   await apiRequest<Record<string, never>>(
     `${API_ROUTES.CONNECTIONS.BASE}/${encodeURIComponent(connectionId)}`,
+    {
+      method: 'DELETE',
+    },
+  );
+}
+
+export async function fetchDeveloperEndorsements(
+  target: string,
+): Promise<DeveloperEndorsementsPayload> {
+  return apiRequest<DeveloperEndorsementsPayload>(
+    `${API_ROUTES.ENDORSEMENTS.BY_DEVELOPER}/${encodeURIComponent(target.trim())}`,
+  );
+}
+
+export async function fetchSkillEndorsements(skillId: string): Promise<SkillEndorsementsPayload> {
+  return apiRequest<SkillEndorsementsPayload>(
+    `${API_ROUTES.ENDORSEMENTS.BY_SKILL}/${encodeURIComponent(skillId)}`,
+  );
+}
+
+export async function fetchPopularSkills(limit = 8): Promise<PopularSkillsPayload> {
+  return apiRequest<PopularSkillsPayload>(
+    `${API_ROUTES.ENDORSEMENTS.POPULAR_SKILLS}?limit=${encodeURIComponent(String(limit))}`,
+  );
+}
+
+export async function endorseSkill(
+  input: CreateEndorsementRequest,
+): Promise<CreateEndorsementPayload> {
+  return apiRequest<CreateEndorsementPayload>(API_ROUTES.ENDORSEMENTS.BASE, {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+}
+
+export async function removeEndorsement(
+  endorsementId: string,
+): Promise<{ skillId: string; endorsementCount: number }> {
+  return apiRequest<{ skillId: string; endorsementCount: number }>(
+    `${API_ROUTES.ENDORSEMENTS.BASE}/${encodeURIComponent(endorsementId)}`,
     {
       method: 'DELETE',
     },

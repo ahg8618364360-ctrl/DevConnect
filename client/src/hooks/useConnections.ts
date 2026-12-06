@@ -11,6 +11,7 @@ import {
   removeConnection,
   sendConnectionRequest,
 } from '../lib/api';
+import { ENDORSEMENT_QUERY_KEYS } from './useEndorsements';
 import { PROFILE_QUERY_KEYS } from './useProfile';
 
 export const CONNECTION_QUERY_KEYS = {
@@ -72,6 +73,7 @@ export function useMutualConnections(target: string | undefined, enabled = true)
 function invalidateConnectionRelatedQueries(queryClient: ReturnType<typeof useQueryClient>) {
   void queryClient.invalidateQueries({ queryKey: CONNECTION_QUERY_KEYS.all });
   void queryClient.invalidateQueries({ queryKey: PROFILE_QUERY_KEYS.all });
+  void queryClient.invalidateQueries({ queryKey: ENDORSEMENT_QUERY_KEYS.all });
 }
 
 export function useSendConnectionMutation() {

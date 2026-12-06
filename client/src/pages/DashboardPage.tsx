@@ -1,17 +1,20 @@
 import {
   ArrowRight,
+  Award,
   BookOpen,
   CheckCircle2,
   Database,
   PenSquare,
   RefreshCw,
   ShieldCheck,
+  Sparkles,
   UserCheck,
   Users,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { AppShell } from '../components/AppShell';
 import { useCurrentUser } from '../hooks/useAuth';
+import { useDeveloperEndorsements, usePopularSkills } from '../hooks/useEndorsements';
 import { useHealthCheck } from '../hooks/useHealthCheck';
 import { useMyProfile } from '../hooks/useProfile';
 import { useAppStore } from '../store/useAppStore';
@@ -19,6 +22,8 @@ import { useAppStore } from '../store/useAppStore';
 export function DashboardPage() {
   const { data: user } = useCurrentUser();
   const { data: profile } = useMyProfile(Boolean(user));
+  const { data: myEndorsements } = useDeveloperEndorsements(user?.id, Boolean(user));
+  const { data: popularSkillsData } = usePopularSkills(5);
   const { autoRefresh, toggleAutoRefresh, incrementRefreshCount } = useAppStore();
   const healthQuery = useHealthCheck(autoRefresh);
 
@@ -128,10 +133,55 @@ export function DashboardPage() {
                         {profile.connectionCount}
                       </dd>
                     </div>
+                    <div className="flex items-center justify-between gap-4">
+                      <dt className="text-slate-500">Total endorsements</dt>
+                      <dd className="font-mono font-semibold text-[#1E3A8A]">
+                        {myEndorsements?.totalEndorsements ??
+                          profile.skills.reduce((sum, s) => sum + s.endorsementCount, 0)}
+                      </dd>
+                    </div>
                   </>
                 )}
               </dl>
             )}
+
+            {myEndorsements?.topSkills.length || popularSkillsData?.skills.length ? (
+              <div className="mt-4 space-y-2 border-t border-slate-100 pt-4">
+                {myEndorsements && myEndorsements.topSkills.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                    <span className="inline-flex items-center gap-1 font-semibold text-[#0F172A]">
+                      <Award className="h-3.5 w-3.5 text-[#1E3A8A]" aria-hidden="true" />
+                      <span>Your top skills:</span>
+                    </span>
+                    {myEndorsements.topSkills.map((skill) => (
+                      <span
+                        key={skill.skillId}
+                        className="rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 font-medium text-[#1E3A8A]"
+                      >
+                        {skill.name} ({skill.endorsementCount})
+                      </span>
+                    ))}
+                  </div>
+                )}
+                {popularSkillsData && popularSkillsData.skills.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                    <span className="inline-flex items-center gap-1 font-semibold text-slate-600">
+                      <Sparkles className="h-3.5 w-3.5 text-[#1E3A8A]" aria-hidden="true" />
+                      <span>Popular on DevConnect:</span>
+                    </span>
+                    {popularSkillsData.skills.map((skill) => (
+                      <Link
+                        key={skill.name}
+                        to="/developers"
+                        className="rounded-full border border-slate-200 bg-[#F8FAFC] px-2 py-0.5 font-medium text-slate-700 hover:border-[#1E3A8A]/40 hover:text-[#1E3A8A]"
+                      >
+                        {skill.name} ({skill.endorsementCount})
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ) : null}
           </section>
 
           {/* Backend Connectivity */}

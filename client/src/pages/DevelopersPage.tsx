@@ -1,6 +1,7 @@
 import { useId, useMemo, useState } from 'react';
 import type { RelationshipState, UserDiscoverySort } from '@devconnect/shared';
 import {
+  Award,
   ChevronLeft,
   ChevronRight,
   Loader2,
@@ -20,6 +21,7 @@ import {
   useSentRequests,
 } from '../hooks/useConnections';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
+import { usePopularSkills } from '../hooks/useEndorsements';
 import { useDiscoverUsers } from '../hooks/useUsers';
 import { getApiErrorMessage } from '../lib/api';
 
@@ -73,6 +75,8 @@ export function DevelopersPage() {
     limit,
     sort,
   });
+  const popularSkillsQuery = usePopularSkills(8);
+  const popularSkills = popularSkillsQuery.data?.skills ?? [];
 
   const data = discoveryQuery.data;
   const users = data?.users ?? [];
@@ -303,6 +307,28 @@ export function DevelopersPage() {
               </button>
             )}
           </div>
+
+          {popularSkills.length > 0 && (
+            <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3.5">
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600">
+                <Award className="h-3.5 w-3.5 text-[#1E3A8A]" aria-hidden="true" />
+                <span>Popular skills:</span>
+              </span>
+              {popularSkills.map((popular) => (
+                <button
+                  key={popular.name}
+                  type="button"
+                  onClick={() => handleSelectSkillFromCard(popular.name)}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-[#F8FAFC] px-2.5 py-0.5 text-xs font-medium text-[#0F172A] transition-colors hover:border-[#1E3A8A]/40 hover:bg-blue-50 hover:text-[#1E3A8A]"
+                >
+                  <span>{popular.name}</span>
+                  <span className="font-mono text-[10px] text-[#1E3A8A]">
+                    {popular.endorsementCount}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
         </section>
 
         {/* Results */}
