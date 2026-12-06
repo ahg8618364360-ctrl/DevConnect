@@ -17,4 +17,8 @@ export const API_ROUTES = {
     BASE: '/api/projects',
     ME: '/api/projects/me',
   },
+  BLOGS: {
+    BASE: '/api/blogs',
+    ME: '/api/blogs/me',
+  },
 } as const;

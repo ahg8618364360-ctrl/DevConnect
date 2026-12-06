@@ -230,3 +230,41 @@ export function validateProjectForm(values: ProjectFormValues): ProjectFormError
 
   return errors;
 }
+
+export interface BlogFormValues {
+  title: string;
+  excerpt: string;
+  content: string;
+  published: boolean;
+}
+
+export type BlogFormErrors = Partial<Record<'title' | 'excerpt' | 'content', string>>;
+
+export function validateBlogForm(values: BlogFormValues): BlogFormErrors {
+  const errors: BlogFormErrors = {};
+  const title = values.title.trim();
+  const excerpt = values.excerpt.trim();
+  const content = values.content.trim();
+
+  if (!title) {
+    errors.title = 'Article title is required.';
+  } else if (title.length < 3) {
+    errors.title = 'Article title must be at least 3 characters.';
+  } else if (title.length > 160) {
+    errors.title = 'Article title must be at most 160 characters.';
+  }
+
+  if (excerpt.length > 320) {
+    errors.excerpt = 'Excerpt must be at most 320 characters.';
+  }
+
+  if (!content) {
+    errors.content = 'Article Markdown content is required.';
+  } else if (content.length < 20) {
+    errors.content = 'Article content must be at least 20 characters.';
+  } else if (content.length > 50000) {
+    errors.content = 'Article content must be at most 50,000 characters.';
+  }
+
+  return errors;
+}

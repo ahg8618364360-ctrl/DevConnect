@@ -1,6 +1,7 @@
 import { useState, type ComponentType } from 'react';
 import type { MyProfile, ProjectDto, PublicProfile } from '@devconnect/shared';
 import {
+  BookOpen,
   Briefcase,
   Calendar,
   ExternalLink,
@@ -9,6 +10,7 @@ import {
   Loader2,
   MapPin,
   Pencil,
+  PenSquare,
   Plus,
   RefreshCw,
   Users,
@@ -16,11 +18,13 @@ import {
 import { Link, useParams } from 'react-router-dom';
 import { AppShell } from '../components/AppShell';
 import { AvatarDisplay } from '../components/AvatarDisplay';
+import { BlogCard } from '../components/BlogCard';
 import { EditProfileModal } from '../components/EditProfileModal';
 import { ProjectCard } from '../components/ProjectCard';
 import { ProjectModal } from '../components/ProjectModal';
 import { SkillsSection } from '../components/SkillsSection';
 import { useCurrentUser } from '../hooks/useAuth';
+import { useBlogsByAuthor, useDeleteBlogMutation } from '../hooks/useBlogs';
 import { useMyProfile, usePublicProfile } from '../hooks/useProfile';
 import { useDeleteProjectMutation } from '../hooks/useProjects';
 import { ApiClientError, getApiErrorMessage } from '../lib/api';
@@ -66,6 +70,11 @@ export function ProfilePage({ mode }: ProfilePageProps) {
 
   const activeQuery = mode === 'me' ? myProfileQuery : publicProfileQuery;
   const profile = activeQuery.data;
+
+  const authorBlogsQuery = useBlogsByAuthor(profile?.username);
+  const deleteBlogMutation = useDeleteBlogMutation();
+  const [deletingBlogId, setDeletingBlogId] = useState<string | null>(null);
+  const [blogActionError, setBlogActionError] = useState<string | null>(null);
 
   const isOwner = mode === 'me' && Boolean(profile && isMyProfile(profile));
   const isViewingOwnPublicUrl =
@@ -402,6 +411,97 @@ export function ProfilePage({ mode }: ProfilePageProps) {
                       isDeleting={deletingProjectId === project.id}
                       onEdit={handleOpenEditProject}
                       onDelete={handleDeleteProject}
+                    />
+                  ))}
+                </div>
+              )}
+            </section>
+
+            {/* Technical Articles by Developer */}
+            <section
+              aria-labelledby="articles-heading"
+              className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <h2 id="articles-heading" className="text-lg font-semibold text-[#0F172A]">
+                    Technical Articles
+                  </h2>
+                  <p className="mt-0.5 text-sm text-slate-600">
+                    Markdown write-ups, architecture posts, and engineering notes.
+                  </p>
+                </div>
+
+                {isOwner ? (
+                  <Link
+                    to="/blogs/new"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#1E3A8A] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-800"
+                  >
+                    <PenSquare className="h-4 w-4" aria-hidden="true" />
+                    <span>Write article</span>
+                  </Link>
+                ) : (
+                  <Link
+                    to="/blogs"
+                    className="text-xs font-semibold text-[#1E3A8A] hover:text-blue-700"
+                  >
+                    Browse all blogs
+                  </Link>
+                )}
+              </div>
+
+              {blogActionError && (
+                <div
+                  role="alert"
+                  className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700"
+                >
+                  {blogActionError}
+                </div>
+              )}
+
+              {authorBlogsQuery.isLoading ? (
+                <div className="mt-5 flex items-center gap-2 text-sm text-slate-500">
+                  <Loader2 className="h-4 w-4 animate-spin text-[#1E3A8A]" aria-hidden="true" />
+                  <span>Loading articles…</span>
+                </div>
+              ) : authorBlogsQuery.isError ? (
+                <p role="alert" className="mt-5 text-xs text-rose-700">
+                  {getApiErrorMessage(authorBlogsQuery.error, 'Unable to load technical articles.')}
+                </p>
+              ) : (authorBlogsQuery.data ?? []).length === 0 ? (
+                <div className="mt-5 rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-6 py-8 text-center">
+                  <BookOpen className="mx-auto h-7 w-7 text-slate-400" aria-hidden="true" />
+                  <p className="mt-2.5 text-sm font-semibold text-[#0F172A]">
+                    No articles published yet
+                  </p>
+                  <p className="mt-1 text-xs text-slate-500">
+                    {isOwner
+                      ? 'Share your engineering lessons in Markdown with syntax-highlighted code snippets.'
+                      : `${profile.name} has not published any technical articles yet.`}
+                  </p>
+                </div>
+              ) : (
+                <div className="mt-5 grid gap-4 md:grid-cols-2">
+                  {(authorBlogsQuery.data ?? []).map((post) => (
+                    <BlogCard
+                      key={post.id}
+                      post={post}
+                      canManage={isOwner}
+                      showStatus={isOwner}
+                      isDeleting={deletingBlogId === post.id}
+                      onDelete={async (idOrSlug) => {
+                        setBlogActionError(null);
+                        setDeletingBlogId(idOrSlug);
+                        try {
+                          await deleteBlogMutation.mutateAsync(idOrSlug);
+                        } catch (error) {
+                          setBlogActionError(
+                            getApiErrorMessage(error, 'Unable to delete article.'),
+                          );
+                        } finally {
+                          setDeletingBlogId(null);
+                        }
+                      }}
                     />
                   ))}
                 </div>

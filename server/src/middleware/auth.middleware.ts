@@ -45,3 +45,39 @@ export async function requireAuth(req: Request, _res: Response, next: NextFuncti
   req.user = user;
   next();
 }
+
+export async function optionalAuth(
+  req: Request,
+  _res: Response,
+  next: NextFunction,
+): Promise<void> {
+  const token = extractToken(req);
+  if (!token) {
+    next();
+    return;
+  }
+
+  try {
+    const payload = verifyAuthToken(token);
+    const prisma = getPrismaClient();
+    if (!prisma) {
+      next();
+      return;
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { id: payload.sub },
+      select: { id: true, email: true, username: true },
+    });
+
+    if (user) {
+      req.user = user;
+    }
+  } catch (error) {
+    if (!(error instanceof AppError && error.statusCode === 401)) {
+      throw error;
+    }
+  }
+
+  next();
+}

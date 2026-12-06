@@ -139,3 +139,32 @@ export interface CreateProjectRequest {
 }
 
 export type UpdateProjectRequest = Partial<CreateProjectRequest>;
+
+export interface BlogAuthorDto {
+  id: string;
+  name: string;
+  username: string;
+  avatar: string | null;
+}
+
+export interface BlogPostDto {
+  id: string;
+  userId: string;
+  title: string;
+  slug: string;
+  content: string;
+  excerpt: string | null;
+  published: boolean;
+  createdAt: string;
+  updatedAt: string;
+  author: BlogAuthorDto;
+}
+
+export interface CreateBlogPostRequest {
+  title: string;
+  content: string;
+  excerpt?: string | null;
+  published?: boolean;
+}
+
+export type UpdateBlogPostRequest = Partial<CreateBlogPostRequest>;

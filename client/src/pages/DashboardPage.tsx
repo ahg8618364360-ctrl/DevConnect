@@ -1,7 +1,9 @@
 import {
   ArrowRight,
+  BookOpen,
   CheckCircle2,
   Database,
+  PenSquare,
   RefreshCw,
   ShieldCheck,
   UserCheck,
@@ -49,6 +51,20 @@ export function DashboardPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
+            <Link
+              to="/blogs"
+              className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-[#0F172A] transition-colors hover:bg-slate-50"
+            >
+              <BookOpen className="h-4 w-4 text-[#1E3A8A]" aria-hidden="true" />
+              <span>Technical Blog</span>
+            </Link>
+            <Link
+              to="/blogs/new"
+              className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-[#0F172A] transition-colors hover:bg-slate-50"
+            >
+              <PenSquare className="h-4 w-4 text-[#1E3A8A]" aria-hidden="true" />
+              <span>Write Article</span>
+            </Link>
             <Link
               to="/profile"
               className="inline-flex items-center gap-2 rounded-lg bg-[#1E3A8A] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-800"

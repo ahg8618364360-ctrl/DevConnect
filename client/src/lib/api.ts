@@ -4,6 +4,8 @@ import {
   type ApiResponse,
   type AuthPayload,
   type AuthUser,
+  type BlogPostDto,
+  type CreateBlogPostRequest,
   type CreateProjectRequest,
   type CreateSkillRequest,
   type HealthStatus,
@@ -13,6 +15,7 @@ import {
   type PublicProfile,
   type RegisterRequest,
   type SkillDto,
+  type UpdateBlogPostRequest,
   type UpdateProfileRequest,
   type UpdateProjectRequest,
   type UpdateSkillRequest,
@@ -209,6 +212,63 @@ export async function updateProject(
 export async function deleteProject(projectId: string): Promise<void> {
   await apiRequest<Record<string, never>>(
     `${API_ROUTES.PROJECTS.BASE}/${encodeURIComponent(projectId)}`,
+    {
+      method: 'DELETE',
+    },
+  );
+}
+
+export async function fetchPublishedBlogs(search?: string): Promise<BlogPostDto[]> {
+  const trimmed = search?.trim();
+  const query = trimmed ? `?q=${encodeURIComponent(trimmed)}` : '';
+  const data = await apiRequest<{ posts: BlogPostDto[] }>(`${API_ROUTES.BLOGS.BASE}${query}`);
+  return data.posts;
+}
+
+export async function fetchMyBlogs(): Promise<BlogPostDto[]> {
+  const data = await apiRequest<{ posts: BlogPostDto[] }>(API_ROUTES.BLOGS.ME);
+  return data.posts;
+}
+
+export async function fetchBlogsByAuthor(username: string): Promise<BlogPostDto[]> {
+  const data = await apiRequest<{ posts: BlogPostDto[] }>(
+    `${API_ROUTES.BLOGS.BASE}/user/${encodeURIComponent(username.trim())}`,
+  );
+  return data.posts;
+}
+
+export async function fetchBlogPost(idOrSlug: string): Promise<BlogPostDto> {
+  const data = await apiRequest<{ post: BlogPostDto }>(
+    `${API_ROUTES.BLOGS.BASE}/${encodeURIComponent(idOrSlug.trim())}`,
+  );
+  return data.post;
+}
+
+export async function createBlogPost(input: CreateBlogPostRequest): Promise<BlogPostDto> {
+  const data = await apiRequest<{ post: BlogPostDto }>(API_ROUTES.BLOGS.BASE, {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+  return data.post;
+}
+
+export async function updateBlogPost(
+  idOrSlug: string,
+  input: UpdateBlogPostRequest,
+): Promise<BlogPostDto> {
+  const data = await apiRequest<{ post: BlogPostDto }>(
+    `${API_ROUTES.BLOGS.BASE}/${encodeURIComponent(idOrSlug.trim())}`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify(input),
+    },
+  );
+  return data.post;
+}
+
+export async function deleteBlogPost(idOrSlug: string): Promise<void> {
+  await apiRequest<Record<string, never>>(
+    `${API_ROUTES.BLOGS.BASE}/${encodeURIComponent(idOrSlug.trim())}`,
     {
       method: 'DELETE',
     },

@@ -4,6 +4,7 @@ import { createAuthRouter, type AuthRouterRateLimitOverrides } from './auth.rout
 import { healthRouter } from './health.routes.js';
 import { createProfileRouter } from './profile.routes.js';
 import { createProjectRouter } from './project.routes.js';
+import { createBlogRouter } from './blog.routes.js';
 
 export interface ApiRouterOptions {
   authRateLimits?: AuthRouterRateLimitOverrides;
@@ -17,6 +18,7 @@ export function createApiRouter(options?: ApiRouterOptions) {
   router.use('/auth', createAuthRouter(options?.authRateLimits));
   router.use('/profiles', createProfileRouter(options?.avatarUploadFn));
   router.use('/projects', createProjectRouter());
+  router.use('/blogs', createBlogRouter());
 
   return router;
 }

@@ -1,6 +1,10 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { ProtectedRoute, PublicOnlyRoute } from './components/RouteGuards';
+import { BlogDetailPage } from './pages/BlogDetailPage';
+import { BlogListPage } from './pages/BlogListPage';
+import { CreateBlogPage } from './pages/CreateBlogPage';
 import { DashboardPage } from './pages/DashboardPage';
+import { EditBlogPage } from './pages/EditBlogPage';
 import { LoginPage } from './pages/LoginPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { RegisterPage } from './pages/RegisterPage';
@@ -25,6 +29,24 @@ export function App() {
         }
       />
       <Route path="/developers/:username" element={<ProfilePage mode="public" />} />
+      <Route path="/blogs" element={<BlogListPage />} />
+      <Route
+        path="/blogs/new"
+        element={
+          <ProtectedRoute>
+            <CreateBlogPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/blogs/:idOrSlug/edit"
+        element={
+          <ProtectedRoute>
+            <EditBlogPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route path="/blogs/:idOrSlug" element={<BlogDetailPage />} />
       <Route
         path="/login"
         element={
