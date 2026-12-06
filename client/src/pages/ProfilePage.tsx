@@ -21,6 +21,7 @@ import { AvatarDisplay } from '../components/AvatarDisplay';
 import { BlogCard } from '../components/BlogCard';
 import { ConnectionActionButton } from '../components/ConnectionActionButton';
 import { EditProfileModal } from '../components/EditProfileModal';
+import { ProfileSkeleton } from '../components/LoadingSkeletons';
 import { ProjectCard } from '../components/ProjectCard';
 import { ProjectModal } from '../components/ProjectModal';
 import { SkillsSection } from '../components/SkillsSection';
@@ -129,14 +130,7 @@ export function ProfilePage({ mode }: ProfilePageProps) {
   if (activeQuery.isLoading) {
     return (
       <AppShell>
-        <div
-          className="flex min-h-[55vh] flex-col items-center justify-center gap-3 rounded-2xl border border-slate-200 bg-white p-10"
-          role="status"
-          aria-live="polite"
-        >
-          <Loader2 className="h-7 w-7 animate-spin text-[#1E3A8A]" aria-hidden="true" />
-          <p className="text-sm font-medium text-slate-600">Loading developer profile…</p>
-        </div>
+        <ProfileSkeleton />
       </AppShell>
     );
   }
@@ -226,7 +220,7 @@ export function ProfilePage({ mode }: ProfilePageProps) {
         >
           <div className="h-24 bg-[#0A192F] sm:h-28" aria-hidden="true" />
 
-          <div className="px-6 pb-6">
+          <div className="px-4 pb-5 sm:px-6 sm:pb-6">
             <div className="-mt-12 flex flex-col gap-4 sm:-mt-14 sm:flex-row sm:items-end sm:justify-between">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
                 <AvatarDisplay

@@ -14,6 +14,13 @@ const SIZE_CLASSES: Record<NonNullable<AvatarDisplayProps['size']>, string> = {
   xl: 'h-24 w-24 text-2xl sm:h-28 sm:w-28 sm:text-3xl',
 };
 
+const SIZE_PIXELS: Record<NonNullable<AvatarDisplayProps['size']>, number> = {
+  sm: 32,
+  md: 48,
+  lg: 80,
+  xl: 112,
+};
+
 function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return 'DC';
@@ -31,10 +38,15 @@ export function AvatarDisplay({
   const showImage = Boolean(avatarUrl) && failedAvatarUrl !== avatarUrl;
 
   if (showImage && avatarUrl) {
+    const dimension = SIZE_PIXELS[size];
     return (
       <img
         src={avatarUrl}
         alt={`${name}'s profile avatar`}
+        width={dimension}
+        height={dimension}
+        loading="lazy"
+        decoding="async"
         onError={() => setFailedAvatarUrl(avatarUrl)}
         className={`${SIZE_CLASSES[size]} shrink-0 rounded-full border border-slate-200 bg-white object-cover ${className}`}
       />

@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { AppShell } from '../components/AppShell';
 import { DeveloperCard } from '../components/DeveloperCard';
+import { CardGridSkeleton } from '../components/LoadingSkeletons';
 import { useCurrentUser } from '../hooks/useAuth';
 import {
   useAcceptedConnections,
@@ -140,7 +141,7 @@ export function DevelopersPage() {
           aria-label="Developer search and filters"
           className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
         >
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div>
               <label
                 htmlFor="discover-search"
@@ -333,14 +334,7 @@ export function DevelopersPage() {
 
         {/* Results */}
         {discoveryQuery.isLoading ? (
-          <div
-            className="flex min-h-[18rem] flex-col items-center justify-center gap-3 rounded-2xl border border-slate-200 bg-white p-10"
-            role="status"
-            aria-live="polite"
-          >
-            <Loader2 className="h-7 w-7 animate-spin text-[#1E3A8A]" aria-hidden="true" />
-            <p className="text-sm font-medium text-slate-600">Searching developers…</p>
-          </div>
+          <CardGridSkeleton count={6} columns={3} label="Searching developers…" />
         ) : discoveryQuery.isError ? (
           <div
             role="alert"

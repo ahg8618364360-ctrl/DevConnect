@@ -67,7 +67,7 @@ export function NotificationBell() {
         aria-label={unreadCount > 0 ? `Notifications (${unreadCount} unread)` : 'Notifications'}
         aria-expanded={isOpen}
         aria-haspopup="dialog"
-        className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-700 bg-slate-900/60 text-slate-200 transition-colors hover:border-slate-500 hover:bg-slate-800 hover:text-white"
+        className="relative inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-700 bg-slate-900/60 text-slate-200 transition-colors hover:border-slate-500 hover:bg-slate-800 hover:text-white"
       >
         <Bell className="h-4 w-4" aria-hidden="true" />
         {unreadCount > 0 && (
@@ -84,7 +84,7 @@ export function NotificationBell() {
         <div
           role="dialog"
           aria-label="Notifications"
-          className="absolute right-0 z-50 mt-2 w-80 overflow-hidden rounded-2xl border border-slate-200 bg-white text-[#0F172A] shadow-xl sm:w-96"
+          className="fixed inset-x-3 top-[4.25rem] z-50 overflow-hidden rounded-2xl border border-slate-200 bg-white text-[#0F172A] shadow-xl sm:absolute sm:inset-x-auto sm:top-full sm:right-0 sm:mt-2 sm:w-96"
         >
           <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
             <div>
@@ -179,9 +179,9 @@ export function NotificationBell() {
                         disabled={markReadMutation.isPending}
                         aria-label="Mark notification as read"
                         title="Mark as read"
-                        className="mt-0.5 shrink-0 rounded p-1 text-[#1E3A8A] hover:bg-blue-100 disabled:opacity-50"
+                        className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#1E3A8A] hover:bg-blue-100 disabled:opacity-50"
                       >
-                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                        <Check className="h-4 w-4" aria-hidden="true" />
                       </button>
                     )}
                   </li>

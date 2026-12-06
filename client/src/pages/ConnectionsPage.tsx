@@ -15,6 +15,7 @@ import {
 import { Link } from 'react-router-dom';
 import { AppShell } from '../components/AppShell';
 import { AvatarDisplay } from '../components/AvatarDisplay';
+import { FeedListSkeleton } from '../components/LoadingSkeletons';
 import {
   useAcceptConnectionMutation,
   useAcceptedConnections,
@@ -179,7 +180,7 @@ export function ConnectionsPage() {
   return (
     <AppShell>
       <div className="space-y-6">
-        <section className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:flex-row sm:items-center">
+        <section className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:flex-row sm:items-center sm:p-6">
           <div>
             <p className="font-mono text-xs font-semibold tracking-wider text-[#1E3A8A] uppercase">
               Developer Network
@@ -248,14 +249,7 @@ export function ConnectionsPage() {
         )}
 
         {isLoading ? (
-          <div
-            className="flex min-h-[16rem] flex-col items-center justify-center gap-3 rounded-2xl border border-slate-200 bg-white p-10"
-            role="status"
-            aria-live="polite"
-          >
-            <Loader2 className="h-7 w-7 animate-spin text-[#1E3A8A]" aria-hidden="true" />
-            <p className="text-sm font-medium text-slate-600">Loading your network…</p>
-          </div>
+          <FeedListSkeleton rows={4} label="Loading your network…" />
         ) : hasError ? (
           <div
             role="alert"

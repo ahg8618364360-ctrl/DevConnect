@@ -42,7 +42,7 @@ export function DashboardPage() {
     <AppShell>
       <div className="space-y-6">
         {/* Welcome / Profile CTA Banner */}
-        <section className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:flex-row sm:items-center">
+        <section className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-6 lg:flex-row lg:items-center">
           <div>
             <p className="font-mono text-xs font-semibold tracking-wider text-[#1E3A8A] uppercase">
               Developer Workspace
@@ -51,11 +51,12 @@ export function DashboardPage() {
               Welcome back, {user?.name ?? 'Developer'}
             </h1>
             <p className="mt-1 text-sm text-slate-600">
-              Manage your developer profile, technical skills, and portfolio projects.
+              Manage your developer profile, account settings, technical skills, and portfolio
+              projects.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="grid grid-cols-1 gap-2.5 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
             <Link
               to="/connections"
               className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-[#0F172A] transition-colors hover:bg-slate-50"
@@ -198,7 +199,17 @@ export function DashboardPage() {
 
             <div className="mt-5 rounded-xl border border-slate-200 bg-[#F8FAFC] p-4">
               {healthQuery.isLoading ? (
-                <p className="text-sm text-slate-600">Checking API and database status…</p>
+                <div role="status" aria-live="polite" className="animate-pulse space-y-2.5">
+                  <span className="sr-only">Checking API and database status…</span>
+                  <div className="flex justify-between">
+                    <div className="h-4 w-20 rounded bg-slate-200" />
+                    <div className="h-4 w-12 rounded bg-slate-200" />
+                  </div>
+                  <div className="flex justify-between">
+                    <div className="h-4 w-20 rounded bg-slate-200" />
+                    <div className="h-4 w-20 rounded bg-slate-200" />
+                  </div>
+                </div>
               ) : healthQuery.isError ? (
                 <p className="text-sm text-rose-700" role="alert">
                   Unable to reach backend health endpoint.

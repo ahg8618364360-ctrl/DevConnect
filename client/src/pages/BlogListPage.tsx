@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react';
-import { BookOpen, Loader2, PenSquare, RefreshCw, Search } from 'lucide-react';
+import { BookOpen, PenSquare, RefreshCw, Search } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { AppShell } from '../components/AppShell';
 import { BlogCard } from '../components/BlogCard';
+import { CardGridSkeleton } from '../components/LoadingSkeletons';
 import { useCurrentUser } from '../hooks/useAuth';
 import { useDeleteBlogMutation, useMyBlogs, usePublishedBlogs } from '../hooks/useBlogs';
 import { getApiErrorMessage } from '../lib/api';
@@ -161,14 +162,7 @@ export function BlogListPage() {
         )}
 
         {activeQuery.isLoading ? (
-          <div
-            className="flex min-h-[16rem] flex-col items-center justify-center gap-3 rounded-2xl border border-slate-200 bg-white p-10"
-            role="status"
-            aria-live="polite"
-          >
-            <Loader2 className="h-7 w-7 animate-spin text-[#1E3A8A]" aria-hidden="true" />
-            <p className="text-sm font-medium text-slate-600">Loading technical articles…</p>
-          </div>
+          <CardGridSkeleton count={4} columns={2} label="Loading technical articles…" />
         ) : activeQuery.isError ? (
           <div className="rounded-2xl border border-rose-200 bg-white p-8 text-center shadow-xs">
             <h2 className="text-base font-semibold text-[#0F172A]">Unable to load articles</h2>

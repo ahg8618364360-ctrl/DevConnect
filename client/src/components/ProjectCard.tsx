@@ -50,7 +50,7 @@ export function ProjectCard({
                 onClick={() => onEdit?.(project)}
                 disabled={isDeleting}
                 aria-label={`Edit project ${project.title}`}
-                className="rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-[#1E3A8A]"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-[#1E3A8A]"
               >
                 <Pencil className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -59,7 +59,7 @@ export function ProjectCard({
                 onClick={() => setConfirmingDelete((prev) => !prev)}
                 disabled={isDeleting}
                 aria-label={`Delete project ${project.title}`}
-                className="rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-rose-50 hover:text-rose-700"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-rose-50 hover:text-rose-700"
               >
                 <Trash2 className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -85,7 +85,7 @@ export function ProjectCard({
 
       <div className="mt-5 border-t border-slate-100 pt-3.5">
         {confirmingDelete && isOwner ? (
-          <div className="flex items-center justify-between gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2">
             <span className="text-xs font-medium text-rose-900">Delete this project?</span>
             <div className="flex items-center gap-1.5">
               <button

@@ -13,6 +13,7 @@ import {
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { AppShell } from '../components/AppShell';
 import { AvatarDisplay } from '../components/AvatarDisplay';
+import { ArticleSkeleton } from '../components/LoadingSkeletons';
 import { MarkdownArticle } from '../components/MarkdownArticle';
 import { useCurrentUser } from '../hooks/useAuth';
 import { useBlogPost, useDeleteBlogMutation, useUpdateBlogMutation } from '../hooks/useBlogs';
@@ -72,14 +73,7 @@ export function BlogDetailPage() {
   if (postQuery.isLoading) {
     return (
       <AppShell>
-        <div
-          className="flex min-h-[55vh] flex-col items-center justify-center gap-3 rounded-2xl border border-slate-200 bg-white p-10"
-          role="status"
-          aria-live="polite"
-        >
-          <Loader2 className="h-7 w-7 animate-spin text-[#1E3A8A]" aria-hidden="true" />
-          <p className="text-sm font-medium text-slate-600">Loading article…</p>
-        </div>
+        <ArticleSkeleton />
       </AppShell>
     );
   }
@@ -212,7 +206,7 @@ export function BlogDetailPage() {
         )}
 
         <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-          <div className="border-b border-slate-100 px-6 py-7 sm:px-8">
+          <div className="border-b border-slate-100 px-4 py-6 sm:px-8 sm:py-7">
             <div className="mb-3 flex flex-wrap items-center gap-2">
               <span
                 className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] font-medium ${
@@ -258,7 +252,7 @@ export function BlogDetailPage() {
             </div>
           </div>
 
-          <div className="px-6 py-7 sm:px-8">
+          <div className="px-4 py-6 sm:px-8 sm:py-7">
             <MarkdownArticle content={post.content} />
           </div>
         </article>

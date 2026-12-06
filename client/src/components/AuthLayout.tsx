@@ -48,17 +48,32 @@ export function AuthLayout({ title, subtitle, children, footer }: AuthLayoutProp
             <span className="text-lg font-bold tracking-tight text-white">DevConnect</span>
           </div>
 
-          <div className="mt-8 hidden lg:block">
+          <div className="mt-4 lg:mt-8">
             <p className="text-xs font-semibold tracking-[0.08em] text-sky-200 uppercase">
               Developer Platform
             </p>
-            <h2 className="mt-3 text-3xl leading-[1.15] font-bold tracking-[-0.02em] text-white">
+            <h2 className="mt-2 text-xl leading-[1.2] font-bold tracking-[-0.02em] text-white sm:text-2xl lg:mt-3 lg:text-3xl lg:leading-[1.15]">
               Your engineering identity, structured in one place.
             </h2>
-            <p className="mt-4 max-w-md text-sm leading-relaxed text-slate-300">
+            <p className="mt-2.5 hidden max-w-md text-sm leading-relaxed text-slate-300 sm:block lg:mt-4">
               Sign in to manage your developer profile, ship portfolio case studies, and connect
               with builders across the stack.
             </p>
+
+            <ul className="mt-4 flex flex-wrap gap-2 lg:hidden">
+              {PLATFORM_HIGHLIGHTS.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <li
+                    key={item.title}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-medium text-sky-100"
+                  >
+                    <Icon className="h-3.5 w-3.5 text-sky-200" aria-hidden="true" />
+                    <span>{item.title}</span>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
         </div>
 
