@@ -1,5 +1,6 @@
 import type { UpdateBlogPostRequest } from '@devconnect/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { DASHBOARD_QUERY_KEYS } from './useDashboard';
 import {
   createBlogPost,
   deleteBlogPost,
@@ -65,6 +66,7 @@ export function useCreateBlogMutation() {
       queryClient.setQueryData(BLOG_QUERY_KEYS.detail(post.slug), post);
       queryClient.setQueryData(BLOG_QUERY_KEYS.detail(post.id), post);
       void queryClient.invalidateQueries({ queryKey: BLOG_QUERY_KEYS.all });
+      void queryClient.invalidateQueries({ queryKey: DASHBOARD_QUERY_KEYS.all });
     },
   });
 }
@@ -79,6 +81,7 @@ export function useUpdateBlogMutation() {
       queryClient.setQueryData(BLOG_QUERY_KEYS.detail(post.slug), post);
       queryClient.setQueryData(BLOG_QUERY_KEYS.detail(post.id), post);
       void queryClient.invalidateQueries({ queryKey: BLOG_QUERY_KEYS.all });
+      void queryClient.invalidateQueries({ queryKey: DASHBOARD_QUERY_KEYS.all });
     },
   });
 }
@@ -93,6 +96,7 @@ export function useDeleteBlogMutation() {
       void queryClient.invalidateQueries({ queryKey: ['blogs', 'published'] });
       void queryClient.invalidateQueries({ queryKey: ['blogs', 'me'] });
       void queryClient.invalidateQueries({ queryKey: ['blogs', 'author'] });
+      void queryClient.invalidateQueries({ queryKey: DASHBOARD_QUERY_KEYS.all });
       window.setTimeout(() => {
         queryClient.removeQueries({ queryKey: ['blogs', 'detail'], type: 'inactive' });
       }, 0);

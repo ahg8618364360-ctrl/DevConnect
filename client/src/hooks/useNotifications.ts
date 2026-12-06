@@ -14,6 +14,7 @@ import {
   markNotificationRead,
 } from '../lib/api';
 import { CONNECTION_QUERY_KEYS } from './useConnections';
+import { DASHBOARD_QUERY_KEYS } from './useDashboard';
 import { ENDORSEMENT_QUERY_KEYS } from './useEndorsements';
 import { PROFILE_QUERY_KEYS } from './useProfile';
 
@@ -56,6 +57,7 @@ export function useMarkNotificationReadMutation() {
     onSuccess: (data) => {
       queryClient.setQueryData(NOTIFICATION_QUERY_KEYS.unreadCount, data.unreadCount);
       void queryClient.invalidateQueries({ queryKey: NOTIFICATION_QUERY_KEYS.all });
+      void queryClient.invalidateQueries({ queryKey: DASHBOARD_QUERY_KEYS.all });
     },
   });
 }
@@ -68,6 +70,7 @@ export function useMarkAllNotificationsReadMutation() {
     onSuccess: (data) => {
       queryClient.setQueryData(NOTIFICATION_QUERY_KEYS.unreadCount, data.unreadCount);
       void queryClient.invalidateQueries({ queryKey: NOTIFICATION_QUERY_KEYS.all });
+      void queryClient.invalidateQueries({ queryKey: DASHBOARD_QUERY_KEYS.all });
     },
   });
 }
@@ -106,6 +109,7 @@ export function useNotificationSocket(enabled: boolean) {
       );
 
       void queryClient.invalidateQueries({ queryKey: NOTIFICATION_QUERY_KEYS.all });
+      void queryClient.invalidateQueries({ queryKey: DASHBOARD_QUERY_KEYS.all });
 
       if (
         payload.notification.type === 'CONNECTION_REQUEST' ||
@@ -125,12 +129,14 @@ export function useNotificationSocket(enabled: boolean) {
       (payload: { notificationId: string; unreadCount: number }) => {
         queryClient.setQueryData(NOTIFICATION_QUERY_KEYS.unreadCount, payload.unreadCount);
         void queryClient.invalidateQueries({ queryKey: NOTIFICATION_QUERY_KEYS.all });
+        void queryClient.invalidateQueries({ queryKey: DASHBOARD_QUERY_KEYS.all });
       },
     );
 
     socket.on(SOCKET_EVENTS.NOTIFICATION_READ_ALL, (payload: { unreadCount: number }) => {
       queryClient.setQueryData(NOTIFICATION_QUERY_KEYS.unreadCount, payload.unreadCount);
       void queryClient.invalidateQueries({ queryKey: NOTIFICATION_QUERY_KEYS.all });
+      void queryClient.invalidateQueries({ queryKey: DASHBOARD_QUERY_KEYS.all });
     });
 
     return () => {

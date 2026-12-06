@@ -42,6 +42,9 @@ export const API_ROUTES = {
     UNREAD_COUNT: '/api/notifications/unread-count',
     READ_ALL: '/api/notifications/read-all',
   },
+  DASHBOARD: {
+    BASE: '/api/dashboard',
+  },
 } as const;
 
 export const SOCKET_EVENTS = {

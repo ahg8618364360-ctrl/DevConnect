@@ -6,6 +6,7 @@ import {
   fetchSkillEndorsements,
   removeEndorsement,
 } from '../lib/api';
+import { DASHBOARD_QUERY_KEYS } from './useDashboard';
 import { PROFILE_QUERY_KEYS } from './useProfile';
 import { USER_QUERY_KEYS } from './useUsers';
 
@@ -50,6 +51,7 @@ function invalidateEndorsementQueries(queryClient: ReturnType<typeof useQueryCli
   void queryClient.invalidateQueries({ queryKey: ENDORSEMENT_QUERY_KEYS.all });
   void queryClient.invalidateQueries({ queryKey: PROFILE_QUERY_KEYS.all });
   void queryClient.invalidateQueries({ queryKey: USER_QUERY_KEYS.all });
+  void queryClient.invalidateQueries({ queryKey: DASHBOARD_QUERY_KEYS.all });
 }
 
 export function useEndorseSkillMutation() {

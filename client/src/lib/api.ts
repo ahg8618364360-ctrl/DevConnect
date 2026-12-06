@@ -12,6 +12,7 @@ import {
   type CreateEndorsementRequest,
   type CreateProjectRequest,
   type CreateSkillRequest,
+  type DashboardPayload,
   type DeveloperEndorsementsPayload,
   type HealthStatus,
   type LoginRequest,
@@ -455,4 +456,8 @@ export async function markAllNotificationsRead(): Promise<{
       method: 'PATCH',
     },
   );
+}
+
+export async function fetchDashboard(): Promise<DashboardPayload> {
+  return apiRequest<DashboardPayload>(API_ROUTES.DASHBOARD.BASE);
 }

@@ -11,6 +11,7 @@ import {
   removeConnection,
   sendConnectionRequest,
 } from '../lib/api';
+import { DASHBOARD_QUERY_KEYS } from './useDashboard';
 import { ENDORSEMENT_QUERY_KEYS } from './useEndorsements';
 import { PROFILE_QUERY_KEYS } from './useProfile';
 
@@ -74,6 +75,7 @@ function invalidateConnectionRelatedQueries(queryClient: ReturnType<typeof useQu
   void queryClient.invalidateQueries({ queryKey: CONNECTION_QUERY_KEYS.all });
   void queryClient.invalidateQueries({ queryKey: PROFILE_QUERY_KEYS.all });
   void queryClient.invalidateQueries({ queryKey: ENDORSEMENT_QUERY_KEYS.all });
+  void queryClient.invalidateQueries({ queryKey: DASHBOARD_QUERY_KEYS.all });
 }
 
 export function useSendConnectionMutation() {

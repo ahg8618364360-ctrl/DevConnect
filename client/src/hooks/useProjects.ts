@@ -7,6 +7,7 @@ import {
   fetchProjectsByUsername,
   updateProject,
 } from '../lib/api';
+import { DASHBOARD_QUERY_KEYS } from './useDashboard';
 import { PROFILE_QUERY_KEYS } from './useProfile';
 
 export const PROJECT_QUERY_KEYS = {
@@ -42,6 +43,7 @@ export function useCreateProjectMutation() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: PROJECT_QUERY_KEYS.all });
       void queryClient.invalidateQueries({ queryKey: PROFILE_QUERY_KEYS.all });
+      void queryClient.invalidateQueries({ queryKey: DASHBOARD_QUERY_KEYS.all });
     },
   });
 }
@@ -55,6 +57,7 @@ export function useUpdateProjectMutation() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: PROJECT_QUERY_KEYS.all });
       void queryClient.invalidateQueries({ queryKey: PROFILE_QUERY_KEYS.all });
+      void queryClient.invalidateQueries({ queryKey: DASHBOARD_QUERY_KEYS.all });
     },
   });
 }
@@ -67,6 +70,7 @@ export function useDeleteProjectMutation() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: PROJECT_QUERY_KEYS.all });
       void queryClient.invalidateQueries({ queryKey: PROFILE_QUERY_KEYS.all });
+      void queryClient.invalidateQueries({ queryKey: DASHBOARD_QUERY_KEYS.all });
     },
   });
 }

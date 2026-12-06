@@ -10,6 +10,7 @@ import {
   uploadMyAvatar,
 } from '../lib/api';
 import { AUTH_QUERY_KEY } from './useAuth';
+import { DASHBOARD_QUERY_KEYS } from './useDashboard';
 
 export const PROFILE_QUERY_KEYS = {
   all: ['profile'] as const,
@@ -65,6 +66,7 @@ export function useUpdateProfileMutation() {
       void queryClient.invalidateQueries({
         queryKey: PROFILE_QUERY_KEYS.byUsername(profile.username),
       });
+      void queryClient.invalidateQueries({ queryKey: DASHBOARD_QUERY_KEYS.all });
     },
   });
 }
@@ -80,6 +82,7 @@ export function useUploadAvatarMutation() {
       void queryClient.invalidateQueries({
         queryKey: PROFILE_QUERY_KEYS.byUsername(profile.username),
       });
+      void queryClient.invalidateQueries({ queryKey: DASHBOARD_QUERY_KEYS.all });
     },
   });
 }
@@ -91,6 +94,7 @@ export function useAddSkillMutation() {
     mutationFn: addSkill,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: PROFILE_QUERY_KEYS.all });
+      void queryClient.invalidateQueries({ queryKey: DASHBOARD_QUERY_KEYS.all });
     },
   });
 }
@@ -103,6 +107,7 @@ export function useUpdateSkillMutation() {
       updateSkill(skillId, { name }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: PROFILE_QUERY_KEYS.all });
+      void queryClient.invalidateQueries({ queryKey: DASHBOARD_QUERY_KEYS.all });
     },
   });
 }
@@ -114,6 +119,7 @@ export function useDeleteSkillMutation() {
     mutationFn: deleteSkill,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: PROFILE_QUERY_KEYS.all });
+      void queryClient.invalidateQueries({ queryKey: DASHBOARD_QUERY_KEYS.all });
     },
   });
 }

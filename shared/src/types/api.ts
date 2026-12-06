@@ -346,3 +346,75 @@ export interface NotificationRealtimePayload {
   notification: NotificationDto;
   unreadCount: number;
 }
+
+export type DashboardActivityType =
+  'CONNECTION_ACCEPTED' | 'SKILL_ENDORSED' | 'PROJECT_CREATED' | 'BLOG_PUBLISHED';
+
+export interface DashboardActivityActorDto {
+  id: string;
+  name: string;
+  username: string;
+  avatar: string | null;
+}
+
+export interface DashboardActivityItemDto {
+  id: string;
+  type: DashboardActivityType;
+  title: string;
+  description: string;
+  href: string;
+  createdAt: string;
+  actor: DashboardActivityActorDto;
+}
+
+export interface DashboardSuggestedDeveloperDto {
+  id: string;
+  name: string;
+  username: string;
+  avatar: string | null;
+  bio: string | null;
+  location: string | null;
+  skills: string[];
+  sharedSkills: string[];
+  projectCount: number;
+  endorsementCount: number;
+  suggestionReason: string;
+}
+
+export interface DashboardTrendingPostDto {
+  post: BlogPostDto;
+  authorConnectionsCount: number;
+  authorEndorsementsCount: number;
+  rankingNote: string;
+}
+
+export interface DashboardStatsDto {
+  connectionsCount: number;
+  pendingReceivedCount: number;
+  pendingSentCount: number;
+  projectsCount: number;
+  endorsementsCount: number;
+  skillsCount: number;
+  publishedBlogsCount: number;
+  unreadNotificationsCount: number;
+}
+
+export interface DashboardSummaryUserDto {
+  id: string;
+  name: string;
+  username: string;
+  avatar: string | null;
+  bio: string | null;
+  location: string | null;
+  createdAt: string;
+}
+
+export interface DashboardPayload {
+  user: DashboardSummaryUserDto;
+  stats: DashboardStatsDto;
+  recentActivity: DashboardActivityItemDto[];
+  suggestedDevelopers: DashboardSuggestedDeveloperDto[];
+  trendingPosts: DashboardTrendingPostDto[];
+  trendingCriteria: string;
+  recentNotifications: NotificationDto[];
+}
