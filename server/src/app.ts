@@ -17,6 +17,11 @@ export interface CreateAppOptions {
 export function createApp(options?: CreateAppOptions) {
   const app = express();
 
+  if (env.isProduction) {
+    // Respect X-Forwarded-* headers behind managed reverse proxies (e.g., Railway)
+    app.set('trust proxy', 1);
+  }
+
   app.use(
     cors({
       origin: (origin, callback) => {
